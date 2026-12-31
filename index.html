@@ -1,0 +1,3757 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>교대모아</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --fill: #F3F4F6;
+    --fill-strong: #E7E9EE;
+    --line: rgba(15, 23, 42, .08);
+    --text: #111827;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+
+    --day-bg: #DCEBFF;      --day-fg: #0D47A1;
+    --eve-bg: #FEF3C7;      --eve-fg: #B45309;
+    --night-bg: #EAE1FF;    --night-fg: #4C1D95;
+    --off-bg: #ECEFF3;      --off-fg: #374151;
+    --vac-bg: #D5F5E3;      --vac-fg: #065F46;
+    --ot-bg: #FDE2E2;       --ot-fg: #991B1B;
+    --ot-day-bg: #FDE2E2;   --ot-day-fg: #991B1B;
+    --ot-night-bg: #F3E8FF; --ot-night-fg: #6B21A8;
+    --edu-bg: #CCFBF1;      --edu-fg: #0F766E;
+    --gonghu-bg: #1E3A5F;   --gonghu-fg: #FFFFFF;
+    --gyeongjo-bg: #E5E7EB; --gyeongjo-fg: #1F2937;
+    --hahu-bg: #DBEAFE;     --hahu-fg: #1E40AF;
+    --outing-bg: #FFEDD5;   --outing-fg: #9A3412;
+    --special-bg: #CCFBF1;  --special-fg: #0F766E;
+
+    --sun: #DC2626;
+    --warn: #EA580C;
+    --sat: #2563EB;
+    --accent: #0B5FFF;
+    --radius-card: 18px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --fill-strong: rgb(255 255 255 / .12);
+      --line: rgba(255, 255, 255, .09);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --sun: #F87171;
+      --warn: #FB923C;
+      --sat: #60A5FA;
+      --accent: #60A5FA;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .app-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .app-sub { margin: 2px 0 0; font-size: 12px; color: var(--quiet); font-weight: 500; }
+  .pill-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .pill-btn:active { transform: scale(.96); }
+  .pill-btn.active { background: var(--key); color: var(--on-key); }
+  .small-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .small-btn:active { transform: scale(.95); }
+  .small-btn.active { background: var(--key); color: var(--on-key); }
+  .card {
+    background: var(--card);
+    color: var(--text);
+    border-radius: var(--radius-card);
+    padding: 14px;
+    border: 1px solid var(--line);
+  }
+  .hidden { display: none !important; }
+
+  /* Hero */
+  .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hero-label { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .hero-main { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
+  .hero-shift { font-size: 27px; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; }
+  .hero-time { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .meta-chip { font-size: 12px; color: var(--quiet); background: var(--fill); padding: 5px 10px; border-radius: 999px; font-weight: 500; }
+  .meta-chip b { color: var(--text); font-weight: 700; margin-left: 2px; }
+  .team-seg { display: inline-flex; background: var(--fill); padding: 3px; border-radius: 12px; gap: 2px; }
+  .team-btn {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 12px; font-weight: 700; min-width: 40px; min-height: 34px;
+    border-radius: 9px; cursor: pointer;
+  }
+  .team-btn.active { background: var(--key); color: var(--on-key); }
+  .all-teams-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .team-chip { font-size: 11px; color: var(--quiet); background: var(--fill); padding: 4px 8px; border-radius: 8px; font-weight: 600; }
+  .team-chip b { color: var(--text); margin-left: 2px; }
+  .team-chip.day { background: var(--day-bg); color: var(--day-fg); }
+  .team-chip.day b { color: var(--day-fg); }
+  .team-chip.eve { background: var(--eve-bg); color: var(--eve-fg); }
+  .team-chip.eve b { color: var(--eve-fg); }
+  .team-chip.night { background: var(--night-bg); color: var(--night-fg); }
+  .team-chip.night b { color: var(--night-fg); }
+  .team-chip.off { background: var(--off-bg); color: var(--off-fg); }
+  .team-chip.off b { color: var(--off-fg); }
+  .team-chip.mine { outline: 1.5px solid var(--key); outline-offset: -1.5px; }
+
+  /* Settings + color modal (#anchorCard) */
+  #anchorCard:not(.hidden) {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: 560px;
+    margin: 0 auto;
+    max-height: 86dvh;
+    overflow-y: auto;
+    z-index: 1002;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    border: 1.5px solid #D1D5DB;
+    padding: 18px 16px;
+  }
+  .anchor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .anchor-title { color: #111827 !important; font-size: 18px; font-weight: 800; }
+  .anchor-sub { color: #374151 !important; font-size: 13px; font-weight: 600; margin-top: 2px; }
+  #anchorCard .small-btn { background: #F3F4F6; color: #111827; font-size: 13.5px; font-weight: 800; min-height: 38px; }
+  #anchorCard label span { color: #111827 !important; }
+  .preset-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 12px; margin-bottom: 10px; }
+  .preset-btn {
+    appearance: none; border: 1.5px solid #E5E7EB;
+    background: #F9FAFB; color: #111827;
+    font: inherit; font-size: 12.5px; font-weight: 800;
+    padding: 9px 10px; border-radius: 11px; text-align: left; cursor: pointer;
+    word-break: keep-all;
+  }
+  .preset-btn small { display: block; font-size: 10.5px; font-weight: 600; color: #6B7280; margin-top: 2px; }
+  .preset-btn.wide { grid-column: 1 / -1; }
+  .preset-btn.active { background: #111827; color: #FFFFFF; border-color: #111827; }
+  .preset-btn.active small { color: rgba(255, 255, 255, .82); }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 700; color: #374151; }
+  .field input, .field select {
+    appearance: none; width: 100%; border: 1.5px solid #D1D5DB;
+    background: #F9FAFB; color: #111827;
+    font: inherit; font-size: 14px; font-weight: 700;
+    padding: 0 10px; min-height: 44px; border-radius: 10px;
+  }
+  .cycle-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .cycle-btn {
+    appearance: none; border: 0;
+    font: inherit; font-size: 12.5px; font-weight: 800;
+    padding: 6px 4px; min-height: 46px; border-radius: 10px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  }
+  .cycle-btn small { font-size: 10px; font-weight: 600; opacity: .82; }
+  .cycle-btn.day { background: var(--day-bg); color: var(--day-fg); }
+  .cycle-btn.eve { background: var(--eve-bg); color: var(--eve-fg); }
+  .cycle-btn.night { background: var(--night-bg); color: var(--night-fg); }
+  .cycle-btn.off { background: var(--off-bg); color: var(--off-fg); }
+  .cycle-btn.selected { outline: 2px solid #111827; outline-offset: -2px; }
+  .toggle-row {
+    grid-column: 1 / -1;
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 9px 10px; border-radius: 10px; background: #F9FAFB; border: 1px solid #E5E7EB;
+    font-size: 12px; font-weight: 600; color: #374151; line-height: 1.45; cursor: pointer;
+  }
+  .toggle-row b { color: #111827; font-weight: 800; }
+  .toggle-row input[type="checkbox"] {
+    appearance: auto; width: 18px; height: 18px; min-height: 0; padding: 0; margin: 1px 0 0;
+    flex-shrink: 0; accent-color: #111827;
+  }
+  #colorSettingsSection { grid-column: 1 / -1; }
+  #colorSettingsSection .color-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
+  #colorSettingsSection .color-head span { font-size: 14px; font-weight: 800; color: #111827; }
+  #resetColorsBtn { appearance: none; border: 0; background: #F3F4F6; color: #111827; font-size: 12.5px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  #saveColorsBtn { appearance: none; width: 100%; margin-top: 12px; min-height: 48px; border: 0; border-radius: 12px; background: #111827; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer; }
+  input.hue-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+      hsl(0, 88%, 50%) 0%, hsl(30, 92%, 52%) 12%, hsl(50, 95%, 52%) 24%,
+      hsl(125, 72%, 40%) 38%, hsl(212, 88%, 48%) 54%, hsl(235, 75%, 42%) 66%,
+      hsl(278, 78%, 48%) 78%, hsl(320, 72%, 48%) 86%, #4B5563 93%, #111827 100%);
+    border: 1.5px solid #D1D5DB;
+    outline: none;
+    cursor: pointer;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  input.hue-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 3px solid #111827;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+  }
+
+  /* Monthly stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stat-tile { background: var(--fill); border-radius: 12px; padding: 9px 4px; text-align: center; }
+  .stat-num { font-size: 17px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+  .stat-num span { font-size: 11px; font-weight: 600; color: var(--quiet); margin-left: 1px; }
+  .stat-lbl { font-size: 10.5px; color: var(--quiet); font-weight: 600; margin-top: 2px; }
+
+  /* 52h calculator */
+  .cap-panel {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--fill-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cap-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--quiet);
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .cap-row > span,
+  .cap-row > strong { overflow: hidden; text-overflow: ellipsis; }
+  .cap-row strong { color: var(--text); font-weight: 700; flex-shrink: 0; }
+  .cap-row strong.over { color: var(--sun); }
+  .cap-row strong.warn { color: var(--warn); }
+  .cap-row strong.ok { color: var(--vac-fg); }
+  .cap-bar { height: 7px; background: var(--fill); border-radius: 999px; overflow: hidden; }
+  .cap-fill { height: 100%; border-radius: 999px; background: var(--day-fg); transition: width 180ms ease-out; }
+  .cap-fill.warn { background: var(--warn); }
+  .cap-fill.over { background: var(--sun); }
+  .cap-sub { font-size: 10.5px; color: var(--faint); display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+  .cap-sub > span { overflow: hidden; text-overflow: ellipsis; }
+  .cap-alert { font-size: 11px; font-weight: 700; color: var(--sun); background: rgba(220, 38, 38, .10); padding: 5px 9px; border-radius: 8px; }
+
+  /* Calendar */
+  .cal-head { display: flex; flex-direction: column; align-items: stretch; margin-bottom: 12px; gap: 8px; }
+  .month-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 6px; }
+  .icon-btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    width: 40px; height: 40px; border-radius: 12px; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .month-label { font-size: 19px; font-weight: 800; letter-spacing: -.02em; min-width: 112px; text-align: center; }
+  .cal-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+  .cal-actions .small-btn { white-space: nowrap; text-align: center; padding: 0 4px; }
+  #calendarCard .cal-actions .small-btn { font-size: 12.5px; padding: 0 4px; }
+  .dow-row { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 6px; }
+  .dow { text-align: center; font-size: 13px; font-weight: 800; color: #374151; padding: 4px 0; }
+  .dow.sun { color: #DC2626; }
+  .dow.sat { color: #1D4ED8; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .day-cell {
+    appearance: none; border: 0; background: transparent; color: var(--text);
+    font: inherit; min-height: 68px; min-width: 0; overflow: hidden;
+    padding: 6px 2px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+    cursor: pointer; position: relative;
+  }
+  .day-cell.other { opacity: .45; }
+  .day-cell.today { background: #FEF9C3; box-shadow: inset 0 0 0 2px #EAB308; }
+  .day-cell.selected { outline: 2.5px solid #111827; outline-offset: -2px; }
+  .day-num { font-size: 15px; font-weight: 800; line-height: 1.1; color: #111827; }
+  .day-num.sun, .day-num.hol { color: #DC2626; }
+  .day-num.sat { color: #1D4ED8; }
+  .shift-tag {
+    font-size: 12.5px; font-weight: 800; padding: 3px 7px; border-radius: 7px; line-height: 1.15;
+    white-space: nowrap;
+  }
+  .shift-tag.day { background: var(--day-bg); color: var(--day-fg); }
+  .shift-tag.eve { background: var(--eve-bg); color: var(--eve-fg); }
+  .shift-tag.night { background: var(--night-bg); color: var(--night-fg); }
+  .shift-tag.off { background: var(--off-bg); color: var(--off-fg); }
+  .shift-tag.vac { background: var(--vac-bg); color: var(--vac-fg); }
+  .shift-tag.ot { background: var(--ot-bg); color: var(--ot-fg); }
+  .shift-tag.ot-day { background: var(--ot-day-bg, #FDE2E2); color: var(--ot-day-fg, #991B1B); }
+  .shift-tag.ot-night { background: var(--ot-night-bg, #F3E8FF); color: var(--ot-night-fg, #6B21A8); }
+  .shift-tag.special { background: var(--special-bg, #CCFBF1) !important; color: var(--special-fg, #0F766E) !important; }
+  .shift-tag.edu { background: var(--edu-bg); color: var(--edu-fg); }
+  .shift-tag.gonghu { background: var(--gonghu-bg); color: var(--gonghu-fg); }
+  .shift-tag.gyeongjo { background: var(--gyeongjo-bg, #E5E7EB); color: var(--gyeongjo-fg, #1F2937); }
+  .shift-tag.hahu { background: var(--hahu-bg); color: var(--hahu-fg); }
+  .hol-name { font-size: 10px; color: #DC2626; font-weight: 700; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .outing-badge {
+    font-size: 9px; font-weight: 800; line-height: 1.1; color: var(--outing-fg, #9A3412);
+    background: var(--outing-bg, #FFEDD5); border-radius: 4px; padding: 1px 4px; margin-top: 2px; white-space: nowrap;
+  }
+  .memo-chip {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1.15;
+    text-align: center;
+    color: #1E3A8A;
+    background: #EFF6FF;
+    border-radius: 3px;
+    padding: 1px 1px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: #374151; margin-top: 10px; justify-content: center; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+
+  /* 달력 카드 자체는 어른들 눈에 잘 보이도록 항상 밝은 흰 바탕 + 진한 글자 유지 */
+  #calendarCard {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border: 1px solid #E5E7EB;
+  }
+  #calendarCard > * { position: relative; z-index: 1; }
+  #calendarCard .month-label { color: #111827; font-size: 20px; font-weight: 800; }
+  #calendarCard .icon-btn { background: #F3F4F6; color: #111827; font-size: 20px; }
+  #calendarCard .small-btn { background: #F3F4F6; color: #111827; font-size: 13.5px; font-weight: 800; min-height: 40px; }
+  #calendarCard .small-btn.active { background: #111827; color: #FFFFFF; }
+  #calendarCard .dow { color: #374151; font-size: 13px; font-weight: 800; }
+  #calendarCard .dow.sun { color: #DC2626; }
+  #calendarCard .dow.sat { color: #1D4ED8; }
+  #calendarCard .day-cell { min-height: 68px; border-radius: 12px; }
+  #calendarCard .day-num { color: #111827; font-size: 15px; font-weight: 800; }
+  #calendarCard .day-num.sun, #calendarCard .day-num.hol { color: #DC2626; }
+  #calendarCard .day-num.sat { color: #1D4ED8; }
+  #calendarCard .day-cell.other { opacity: .45; }
+  #calendarCard .day-cell.today { background: #FEF9C3; box-shadow: inset 0 0 0 2px #EAB308; }
+  #calendarCard .day-cell.selected { outline: 2.5px solid #111827; outline-offset: -2px; }
+  #calendarCard .day-cell { background: rgba(255, 255, 255, 0.58) !important; }
+  #calendarCard .day-cell.today { background: rgba(239, 246, 255, 0.78) !important; }
+  #calendarCard .day-cell.selected { background: rgba(239, 246, 255, 0.85) !important; }
+  #calendarCard .shift-tag { font-size: 12.5px; font-weight: 800; padding: 3px 7px; border-radius: 7px; }
+  #calendarCard .hol-name { color: #DC2626; font-size: 10px; font-weight: 700; }
+  #calendarCard .legend { color: #374151; font-size: 12px; font-weight: 600; }
+  #calendarCard table.compare th { background: #FFFFFF; color: #374151; font-size: 13px; font-weight: 800; }
+  #calendarCard table.compare tr.is-today td { background: #FEF9C3; }
+
+  body.cal-full .wrap > *:not(#calendarCard):not(#floatCloseFullBtn) { display: none !important; }
+  body.cal-full .wrap { max-width: 100%; padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); }
+  body.cal-full #calendarCard {
+    min-height: calc(100dvh - 20px);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  body.cal-full #monthView { flex: 1; display: flex; flex-direction: column; }
+  body.cal-full .days-grid { flex: 1; grid-auto-rows: minmax(96px, 1fr); gap: 5px; }
+  body.cal-full .day-cell { min-height: 96px; padding: 8px 2px 6px; justify-content: flex-start; gap: 4px; border: 1px solid #E5E7EB; }
+  body.cal-full .day-num { font-size: 17px; font-weight: 800; }
+  body.cal-full .shift-tag { font-size: 14px; font-weight: 800; padding: 5px 10px; border-radius: 9px; }
+  body.cal-full .outing-badge { font-size: 11px; font-weight: 800; padding: 2px 6px; margin-top: 1px; }
+  body.cal-full .hol-name { font-size: 10.5px; font-weight: 700; }
+  body.cal-full .memo-chip { font-size: 9.5px; letter-spacing: -0.05em; padding: 1px 2px; }
+  body.cal-full #fullCalBtn { background: #111827; color: #FFFFFF; border-color: #111827; }
+
+  /* Team compare table */
+  .compare-wrap { overflow-x: auto; }
+  table.compare { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.compare th, table.compare td { padding: 6px 2px; text-align: center; }
+  table.compare th { color: var(--quiet); font-weight: 700; position: sticky; top: 0; background: #FFFFFF; }
+  table.compare tr.is-today td { background: var(--fill); font-weight: 700; }
+  table.compare td.date-col { text-align: left; padding-left: 6px; white-space: nowrap; font-weight: 600; }
+  table.compare .mini-pill { display: inline-block; min-width: 28px; padding: 3px 5px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
+  .mini-pill.day { background: var(--day-bg); color: var(--day-fg); }
+  .mini-pill.eve { background: var(--eve-bg); color: var(--eve-fg); }
+  .mini-pill.night { background: var(--night-bg); color: var(--night-fg); }
+  .mini-pill.off { background: var(--off-bg); color: var(--off-fg); }
+  .mini-pill.mine { outline: 1.5px solid var(--key); outline-offset: -1.5px; }
+
+  /* 날짜 선택 시 화면 위로 바로 뜨는 팝업 카드 (#detailCard) */
+  #detailBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    z-index: 998;
+    backdrop-filter: blur(2px);
+  }
+  #detailBackdrop.open { display: block !important; }
+  #detailCard {
+    display: none;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: max(64px, 14dvh);
+    max-width: 540px;
+    margin: 0 auto;
+    max-height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    z-index: 999;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border: 1.5px solid #D1D5DB;
+    padding: 18px 16px;
+  }
+  #detailCard.open { display: block !important; animation: sheetUp 160ms ease-out; }
+  @keyframes sheetUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  body.cal-full #detailBackdrop.open { display: block !important; }
+  body.cal-full #detailCard.open { display: block !important; }
+  #detailCard .detail-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  #detailCard .detail-date { color: #111827 !important; font-size: 19px; font-weight: 800; white-space: nowrap; text-align: center; }
+  #detailCard .detail-base { color: #374151 !important; font-size: 13.5px; font-weight: 600; margin-top: 0; }
+  #detailCard .icon-btn { background: #F3F4F6; color: #111827; font-size: 20px; width: 36px !important; height: 36px !important; flex-shrink: 0; }
+  #detailCard .small-btn { background: #F3F4F6; color: #111827; font-size: 13.5px; font-weight: 800; min-height: 38px; padding: 0 11px; }
+  #detailCard .ov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  #detailCard .ov-btn {
+    appearance: none;
+    background: #F3F4F6;
+    color: #111827;
+    border: 1.5px solid #E5E7EB;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    min-height: 52px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  #detailCard .ov-btn small { font-weight: 600; opacity: .8; font-size: 11px; }
+  #detailCard .ov-btn[data-ov="반차"], #detailCard .ov-btn[data-ov="연차8"], #detailCard .ov-btn[data-ov="연차"], #detailCard .ov-btn[data-leave-group="vac"] {
+    background: var(--vac-bg); color: var(--vac-fg); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="하휴4"], #detailCard .ov-btn[data-ov="하휴"], #detailCard .ov-btn[data-ov="하휴12"], #detailCard .ov-btn[data-leave-group="hahu"] {
+    background: var(--hahu-bg); color: var(--hahu-fg); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="CUSTOM1"], #detailCard .ov-btn[data-ov="CUSTOM2"] {
+    background: var(--vac-bg); color: var(--vac-fg); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="공휴"] {
+    background: var(--gonghu-bg); color: var(--gonghu-fg); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="경조"] {
+    background: var(--gyeongjo-bg, #E5E7EB); color: var(--gyeongjo-fg, #1F2937); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="특별"] {
+    background: var(--special-bg, #CCFBF1); color: var(--special-fg, #0F766E); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="교육"] {
+    background: var(--edu-bg); color: var(--edu-fg); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="대근"], #detailCard .ov-btn[data-ov="특근"] {
+    background: var(--ot-day-bg, #FDE2E2); color: var(--ot-day-fg, #991B1B); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .ov-btn[data-ov="야대"], #detailCard .ov-btn[data-ov="야특"] {
+    background: var(--ot-night-bg, #F3E8FF); color: var(--ot-night-fg, #6B21A8); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .outing-toggle-btn {
+    background: var(--outing-bg, #FFEDD5); color: var(--outing-fg, #9A3412); border-color: rgba(0,0,0,0.12);
+  }
+  #detailCard .outing-toggle-btn.active {
+    outline: 3px solid #111827;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 2px #FFFFFF inset;
+  }
+  #detailCard .ov-btn.active {
+    outline: 3px solid #111827;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 2px #FFFFFF inset;
+  }
+  #detailCard .outing-row { background: #F9FAFB; border: 1.5px solid #E5E7EB; padding: 12px; border-radius: 12px; }
+  #detailCard .outing-info b { color: #111827; font-size: 15px; font-weight: 800; }
+  #detailCard .outing-info small { color: #4B5563; font-size: 12.5px; font-weight: 500; }
+  #detailCard .outing-btn { background: #FFFFFF; color: #111827; border: 1.5px solid #D1D5DB; width: 42px; height: 42px; font-size: 22px; font-weight: 800; }
+  #detailCard .outing-val { color: #111827; font-size: 19px; font-weight: 800; min-width: 48px; }
+  #detailCard .memo-input { background: #F9FAFB; color: #111827; border: 1.5px solid #D1D5DB; font-size: 15px; min-height: 46px; }
+  #detailCard .memo-input::placeholder { color: #6B7280; }
+  #detailCard .save-btn { background: #111827; color: #FFFFFF; font-size: 15px; font-weight: 800; min-height: 46px; padding: 0 18px; }
+  #detailCard .outing-del-btn { display: inline-flex; min-height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: #FEE2E2; color: #991B1B; font-size: 12.5px; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; }
+
+  .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .detail-date { font-size: 16px; font-weight: 800; }
+  .detail-base { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .ov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .ov-btn {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 12px; font-weight: 700; min-height: 44px; border-radius: 10px; cursor: pointer;
+    padding: 4px 2px; line-height: 1.25;
+  }
+  .outing-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding: 9px 12px; border-radius: 12px; background: var(--fill);
+  }
+  .outing-info { display: flex; flex-direction: column; gap: 2px; }
+  .outing-info b { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .outing-info small { font-size: 10.5px; color: var(--quiet); }
+  .outing-ctrl { display: flex; align-items: center; gap: 6px; }
+  .outing-btn {
+    appearance: none; border: 0; width: 34px; height: 34px; border-radius: 10px;
+    background: var(--card); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; border: 1px solid var(--line);
+  }
+  .outing-val { min-width: 44px; text-align: center; font-size: 14px; font-weight: 700; color: var(--text); }
+  .outing-val.has { color: var(--sat); }
+  .memo-row { display: flex; gap: 6px; align-items: center; }
+  .memo-input {
+    appearance: none; border: 0; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; padding: 0 12px; min-height: 42px; border-radius: 10px; flex: 1; min-width: 0;
+  }
+  .save-btn {
+    appearance: none; border: 0; background: var(--key); color: var(--on-key);
+    font: inherit; font-size: 13px; font-weight: 700; padding: 0 16px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Annual */
+  .annual-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .annual-title { font-size: 13px; font-weight: 800; }
+  .annual-badge { font-size: 11px; font-weight: 700; color: var(--key); background: color-mix(in srgb, var(--key) 12%, transparent); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .annual-badge.is-left { color: var(--sun); background: color-mix(in srgb, var(--sun) 12%, transparent); }
+  .annual-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .annual-tile {
+    background: var(--fill); border-radius: 12px; padding: 9px 4px; text-align: center;
+    border: 1.5px solid transparent;
+  }
+  .annual-tile.is-clickable { cursor: pointer; }
+  .annual-tile.is-open { border-color: var(--sun); }
+  .annual-num { font-size: 15.5px; font-weight: 800; line-height: 1.2; }
+  .annual-num span { font-size: 10px; font-weight: 600; color: var(--quiet); margin-left: 1px; }
+  .annual-lbl { font-size: 10px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+  .annual-tile.has-val .annual-num { color: var(--sat); }
+  .annual-tile.is-used .annual-num, .annual-tile.is-used .annual-lbl { color: var(--sat); }
+  .annual-tile.is-left .annual-num, .annual-tile.is-left .annual-lbl { color: var(--sun); }
+
+  /* 연차 카드: 늘 밝은 흰 바탕 + 진한 글자 (카테고리 색은 타일 인라인 스타일로 적용) */
+  #annualCard {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border: 1px solid #E5E7EB !important;
+  }
+  #annualCard .annual-title { color: #111827 !important; font-weight: 800; }
+  #annualCard .annual-badge { background: #FEE2E2 !important; color: #B91C1C !important; font-weight: 800; }
+  #annualCard .annual-tile { background: #F3F4F6 !important; border: 1px solid #E5E7EB !important; }
+  #annualCard .annual-tile.is-used .annual-num, #annualCard .annual-tile.is-used .annual-lbl { color: #1D4ED8 !important; }
+  #annualCard .annual-tile.is-left .annual-num, #annualCard .annual-tile.is-left .annual-lbl { color: #DC2626 !important; }
+  #annualCard .annual-tile.has-val:not(.is-used):not(.is-left) .annual-num { color: #2563EB !important; }
+  .usage-log { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
+  .usage-log-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  .usage-log-list { display: flex; flex-direction: column; gap: 4px; }
+  .usage-log-item {
+    appearance: none; border: 0; background: var(--card); color: var(--text);
+    font: inherit; font-size: 12px; padding: 8px 10px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer;
+  }
+  .usage-log-empty { font-size: 12px; color: var(--quiet); padding: 4px 0; }
+  #usageLog:not(.hidden) {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 82dvh;
+    overflow-y: auto;
+    z-index: 1003;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  }
+  #usageLog .usage-log-head { color: #111827 !important; font-size: 18px; font-weight: 800; }
+  #usageLog .usage-log-item { background: #F9FAFB !important; color: #111827 !important; border: 1px solid #E5E7EB; font-size: 14px; }
+  #usageLog .usage-log-empty { color: #4B5563 !important; font-size: 14px; }
+  #usageLog .small-btn { background: #F3F4F6 !important; color: #111827 !important; font-size: 13px !important; font-weight: 800; min-height: 36px !important; padding: 0 12px !important; }
+  body.cal-full #usageLog:not(.hidden) { display: block !important; }
+  body.cal-full #gyeongjoModal:not(.hidden) { display: block !important; }
+  body.cal-full #resetConfirmModal:not(.hidden) { display: block !important; }
+  body.cal-full #anchorCard:not(.hidden) { display: block !important; }
+
+  /* 크게 보기 — 따라다니는 닫기 버튼 (글자 가리지 않게 하단 여백 확보) */
+  .cal-full-close { display: none; }
+  body.cal-full .cal-full-close, body.compare-open .cal-full-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: max(14px, calc(10px + env(safe-area-inset-bottom)));
+    z-index: 995; background: rgba(17, 24, 39, 0.92); color: #FFFFFF;
+    border: 0; border-radius: 999px; padding: 0 22px; min-height: 46px;
+    font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); white-space: nowrap;
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  body.cal-full #calendarCard, body.compare-open #calendarCard { padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+  #leaveSettingsSection { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px; }
+  #leaveSettingsSection .settings-grid { margin-bottom: 0; }
+
+  @media (min-width: 680px) {
+    .app-title { font-size: 22px; }
+    .day-cell { min-height: 78px; }
+  }
+  @media (max-width: 480px) {
+    .hero { grid-template-columns: 1fr; }
+    .team-seg { width: 100%; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .settings-grid { grid-template-columns: 1fr 1fr; }
+    #detailCard .ov-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
+    <div style="min-width:0;flex:1;">
+      <h1 class="app-title">교대모아</h1>
+      <p class="app-sub" id="patternSubtitle">4조 2교대 · 주주휴휴야야휴휴</p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+      <button type="button" class="pill-btn" id="undoBtn" disabled style="opacity:.45;">되돌리기</button>
+      <button type="button" class="pill-btn" id="resetAllBtn" style="background:#7F1D1D;border:1.5px solid #450A0A;color:#FFFFFF;font-weight:800;box-shadow:0 2px 6px rgba(127,29,29,0.35);">전체 초기화</button>
+      <button type="button" class="pill-btn" id="toggleSettingsBtn" style="display:none;">색상</button>
+    </div>
+  </div>
+
+  <!-- 경조 휴가 규정표 모달 -->
+  <div id="gyeongjoModal" class="hidden" style="position:fixed;left:10px;right:10px;top:max(54px,8dvh);max-width:520px;margin:0 auto;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom));overflow-y:auto;z-index:1004;background:#FFFFFF;color:#111827;border:1.5px solid #D1D5DB;border-radius:16px;padding:0 16px 16px;box-shadow:0 24px 60px rgba(0,0,0,0.42);">
+    <div style="position:sticky;top:0;background:#FFFFFF;padding:14px 0 10px;z-index:2;border-bottom:1px solid #F3F4F6;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div>
+          <div id="gjTitle" style="font-size:18px;font-weight:800;color:#111827;">경조휴가 선택</div>
+          <div id="gjSubtitle" style="font-size:12.5px;color:#4B5563;font-weight:600;">특별유급휴가 규정 (4조 2교대 기준)</div>
+        </div>
+        <button type="button" id="closeGyeongjoBtn" style="appearance:none;border:0;background:#F3F4F6;color:#111827;font-size:13.5px;font-weight:800;min-height:36px;padding:0 12px;border-radius:9px;cursor:pointer;">닫기</button>
+      </div>
+      <div id="gjRegionWrap" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button type="button" id="gjRegionLocal" style="min-height:40px;border:1.5px solid #111827;border-radius:10px;background:#111827;color:#FFFFFF;font-size:13.5px;font-weight:800;cursor:pointer;">세종/충남/대전</button>
+        <button type="button" id="gjRegionOther" style="min-height:40px;border:1.5px solid #D1D5DB;border-radius:10px;background:#F3F4F6;color:#111827;font-size:13.5px;font-weight:800;cursor:pointer;">그 외 지역</button>
+      </div>
+    </div>
+    <div id="gjList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="gjGeneric" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+      <div id="gjGenInfo" style="font-size:13px;line-height:1.5;color:#374151;font-weight:600;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:9px 11px;">
+        회사·사업장마다 경조휴가 규정이 달라요. 달력에 <b>경조</b>로 표시할 <b>날짜</b>만 직접 골라 주세요. (규정 일수 자동 계산 없음)
+      </div>
+      <label id="gjGenDateLabel" for="gjGenDate" style="font-size:12.5px;font-weight:800;color:#111827;">경조 날짜</label>
+      <input type="date" id="gjGenDate" style="width:100%;min-height:46px;border:1.5px solid #D1D5DB;border-radius:10px;background:#F9FAFB;color:#111827;font-size:15px;font-weight:700;padding:0 10px;">
+      <label for="gjGenMemo" style="font-size:12.5px;font-weight:800;color:#111827;">메모 (선택)</label>
+      <input type="text" id="gjGenMemo" placeholder="예: 결혼, 조의" style="width:100%;min-height:46px;border:1.5px solid #D1D5DB;border-radius:10px;background:#F9FAFB;color:#111827;font-size:15px;font-weight:700;padding:0 10px;">
+      <button type="button" id="gjGenApplyBtn" style="appearance:none;width:100%;margin-top:4px;min-height:48px;border:0;border-radius:12px;background:#111827;color:#FFFFFF;font-size:15.5px;font-weight:800;cursor:pointer;">이 날짜에 경조 적용</button>
+    </div>
+    <div id="gjNote" style="margin-top:12px;padding:9px 11px;border-radius:10px;background:#FEF9C3;color:#713F12;font-size:12px;font-weight:700;line-height:1.45;">
+      ※ 4일 이하의 경조 휴가 시 유급휴일 미포함<br>
+      ※ 선택한 날짜부터 해당 일수만큼 경조 + 사유 메모가 자동 입력돼요. (근무일 기준 적용, 실수 시 되돌리기!)
+    </div>
+  </div>
+
+  <!-- 전체 초기화 확인 모달 -->
+  <div id="resetConfirmModal" class="hidden" style="position:fixed;left:14px;right:14px;top:50%;transform:translateY(-50%);max-width:420px;margin:0 auto;z-index:1005;background:#FFFFFF;color:#111827;border:1.5px solid #D1D5DB;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+    <div style="font-size:18px;font-weight:800;color:#111827;margin-bottom:8px;">전체 초기화할까요?</div>
+    <div style="font-size:14px;line-height:1.5;color:#374151;margin-bottom:16px;">저장해 둔 연차·하휴·공휴·교육·대근·외출·메모·색상을 모두 처음 상태로 되돌려요.<br><b>교대 근무표는 그대로 유지</b>되고, 바로 위 <b>되돌리기</b> 버튼으로 복구할 수 있어요.</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="cancelResetAllBtn" style="flex:1;min-height:46px;border:0;border-radius:12px;background:#F3F4F6;color:#111827;font-size:15px;font-weight:800;cursor:pointer;">취소</button>
+      <button type="button" id="confirmResetAllBtn" style="flex:1;min-height:46px;border:1.5px solid #450A0A;border-radius:12px;background:#7F1D1D;color:#FFFFFF;font-size:15px;font-weight:800;cursor:pointer;">전체 초기화</button>
+    </div>
+  </div>
+
+  <!-- 주간 근무시간 초과 경고 팝업 -->
+  <div id="overLimitModal" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="overLimitTitle" style="position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:440px;margin:0 auto;z-index:1007;background:#FFFFFF;color:#111827;border:2.5px solid #DC2626;border-radius:18px;padding:20px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.5);">
+    <div id="overLimitTitle" style="font-size:20px;font-weight:900;color:#B91C1C;margin-bottom:10px;letter-spacing:-.01em;">⚠️ 주간 근무시간 초과</div>
+    <div id="overLimitMsg" style="font-size:15px;line-height:1.55;color:#111827;font-weight:700;background:#FEF2F2;border:1.5px solid #FECACA;border-radius:12px;padding:12px;margin-bottom:10px;word-break:keep-all;">-</div>
+    <div id="overLimitSub" style="font-size:12.5px;color:#4B5563;font-weight:700;margin-bottom:16px;">-</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="overLimitOutingBtn" style="flex:1.3;min-height:50px;border:1.5px solid #450A0A;border-radius:12px;background:#7F1D1D;color:#FFFFFF;font-size:15.5px;font-weight:800;cursor:pointer;">외출 입력하기</button>
+      <button type="button" id="overLimitCloseBtn" style="flex:1;min-height:50px;border:1.5px solid #D1D5DB;border-radius:12px;background:#F3F4F6;color:#111827;font-size:15.5px;font-weight:800;cursor:pointer;">확인</button>
+    </div>
+  </div>
+
+  <!-- Today Hero -->
+  <div class="card">
+    <div class="hero">
+      <div>
+        <div class="hero-label" id="todayLabel">오늘</div>
+        <div class="hero-main">
+          <div class="hero-shift" id="heroShift">-</div>
+          <div class="hero-time" id="heroTime"></div>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="team-seg" id="teamSeg" role="group" aria-label="조 선택"></div>
+    </div>
+    <div class="all-teams-bar" id="todayAllTeams"></div>
+  </div>
+
+  <!-- Settings + Color modal -->
+  <div class="card anchor-card hidden" id="anchorCard">
+    <div class="anchor-head">
+      <div>
+        <div class="anchor-title">사업장 설정 · 프리셋 · 내 휴가 · 색상</div>
+        <div class="anchor-sub">계열사 프리셋을 고르거나 직접 입력하고, 근무시간·주간 한도·내 휴가를 내 사업장에 맞게 바꿔 보세요.</div>
+      </div>
+      <button type="button" class="small-btn" id="closeSettingsBtn">닫기</button>
+    </div>
+    <div class="preset-row" id="presetRow"></div>
+    <div class="settings-grid">
+      <div class="field full">
+        <label for="customPatternInput">근무 패턴 직접 입력 (주/오/야/비/휴)</label>
+        <input type="text" id="customPatternInput" placeholder="예: 주주휴휴야야휴휴 또는 주주오오야야휴휴">
+      </div>
+      <div class="field">
+        <label for="teamCountSelect">조 개수</label>
+        <select id="teamCountSelect">
+          <option value="4">4개 조 (A~D조)</option>
+          <option value="3">3개 조 (A~C조)</option>
+          <option value="2">2개 조 (A~B조)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="anchorDateInput">기준 날짜</label>
+        <input type="date" id="anchorDateInput">
+      </div>
+      <div class="field full">
+        <label>기준 날짜의 내 조 근무 위치 (1번 클릭)</label>
+        <div class="cycle-pick" id="cyclePicker"></div>
+      </div>
+      <div class="field" id="hoursField">
+        <label for="hoursSelect">교대 시간대</label>
+        <select id="hoursSelect">
+          <optgroup label="12시간 교대">
+            <option value="07-19">주간 07:00~19:00 / 야간 19:00~07:00</option>
+            <option value="08-20">주간 08:00~20:00 / 야간 20:00~08:00</option>
+            <option value="06-18">주간 06:00~18:00 / 야간 18:00~06:00</option>
+          </optgroup>
+          <optgroup label="주간연속 2교대 8+8">
+            <option value="hm-0645">현대자동차 1조 06:45~15:30 / 2조 15:30~00:30</option>
+            <option value="kia-0700">기아 1조 07:00~15:40 / 2조 15:40~00:30</option>
+            <option value="mobis-0630">현대모비스 1조 06:30~15:30 / 2조 15:30~00:10</option>
+            <option value="transys-0645">현대트랜시스 1조 06:45~15:30 / 2조 15:30~00:15</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shiftHrsSelect">교대 근무시간 (1회)</label>
+        <select id="shiftHrsSelect">
+          <option value="12">12시간</option>
+          <option value="10.5">10.5시간</option>
+          <option value="10">10시간</option>
+          <option value="9">9시간</option>
+          <option value="8">8시간</option>
+          <option value="6">6시간</option>
+          <option value="4">4시간</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="breakHrsSelect">휴게 시간 차감</label>
+        <select id="breakHrsSelect">
+          <option value="0">0시간 (없음)</option>
+          <option value="0.5">0.5시간</option>
+          <option value="1">1시간</option>
+          <option value="1.25">1시간 15분 (1.25h)</option>
+          <option value="1.5">1시간 30분 (1.5h)</option>
+          <option value="2">2시간</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="capModeSelect">주간 근로시간 한도 방식</label>
+        <select id="capModeSelect">
+          <option value="fixed">고정 한도 (내 사업장)</option>
+          <option value="dynamic">현대제철 동적 (3일↓ 52h / 4일↑ 60h)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fixedCapInput">주간 한도 시간 (40~68h)</label>
+        <input type="number" id="fixedCapInput" min="40" max="68" step="1">
+      </div>
+      <div class="field">
+        <label for="payCycleSelect">월 통계·52시간 정산 주기</label>
+        <select id="payCycleSelect">
+          <option value="cal">매월 1일 ~ 말일</option>
+          <option value="26">전월 26일 ~ 당월 25일</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fiscalModeSelect">연차 집계 기간</label>
+        <select id="fiscalModeSelect">
+          <option value="cal">1월 1일 ~ 12월 31일</option>
+          <option value="26">전년 12/26 ~ 당년 12/25</option>
+        </select>
+      </div>
+      <div class="field full" id="leaveSettingsSection">
+        <div style="font-size:14.5px;font-weight:800;color:#111827;">내 휴가·연차 설정</div>
+        <div style="font-size:12px;color:#4B5563;font-weight:600;margin-bottom:2px;">회사·연차에 맞게 내 휴가 개수를 직접 정하세요. 바꾸면 아래 연차·하휴 집계에 바로 반영돼요.</div>
+        <div class="settings-grid" style="margin-top:4px;margin-bottom:0;">
+          <div class="field">
+            <label for="vacQuotaInput">연차 총 개수 (0~40)</label>
+            <input type="number" id="vacQuotaInput" min="0" max="40" step="0.5">
+          </div>
+          <div class="field">
+            <label for="hahuQuotaInput">하휴(여름휴가) 총 개수 (0~15)</label>
+            <input type="number" id="hahuQuotaInput" min="0" max="15" step="0.5">
+          </div>
+          <div class="field full">
+            <label for="dayUnitSelect">휴가 1일 기준 시간</label>
+            <select id="dayUnitSelect">
+              <option value="8">8시간 기준 (8+8 · 3교대)</option>
+              <option value="12">12시간 기준 (4조 2교대)</option>
+            </select>
+          </div>
+        </div>
+        <label class="toggle-row" style="margin-top:2px;grid-column:auto;"><input type="checkbox" id="customLeaveToggle"><span><b>추가 휴가 (선택)</b> — 특별휴가·복지휴가처럼 회사에만 있는 휴가를 최대 2개까지 직접 추가</span></label>
+        <div id="customLeaveFields" class="hidden" style="margin-top:8px;">
+          <div class="settings-grid" style="margin-bottom:0;">
+            <div class="field">
+              <label for="customLeave1Name">추가 휴가 1 이름</label>
+              <input type="text" id="customLeave1Name" maxlength="8" placeholder="예: 특별휴가">
+            </div>
+            <div class="field">
+              <label for="customLeave1Quota">추가 휴가 1 개수 (일)</label>
+              <input type="number" id="customLeave1Quota" min="0" max="30" step="0.5" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="customLeave2Name">추가 휴가 2 이름</label>
+              <input type="text" id="customLeave2Name" maxlength="8" placeholder="예: 복지휴가">
+            </div>
+            <div class="field">
+              <label for="customLeave2Quota">추가 휴가 2 개수 (일)</label>
+              <input type="number" id="customLeave2Quota" min="0" max="30" step="0.5" placeholder="0">
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#6B7280;font-weight:600;margin-top:6px;">이름을 비우거나 개수를 0으로 두면 사용하지 않는 것으로 처리돼요.</div>
+        </div>
+      </div>
+      <label class="toggle-row"><input type="checkbox" id="blockConsecChk"><span><b>연속근무 제한</b> — 어제 야간 근무했으면 오늘 주간 특근·대근 불가, 내일 주간 근무면 오늘 야간 특근·대근 불가</span></label>
+      <label class="toggle-row"><input type="checkbox" id="holidayPauseChk"><span><b>명절 4일 휴무 · 주기 정지</b> — 설·추석은 대체공휴일과 관계없이 4일 전 조 휴무, 다음 날부터 주기 이어서 진행 (2026~2028)</span></label>
+      <label class="toggle-row"><input type="checkbox" id="companyHolidaysChk"><span><b>창립기념일 공휴 포함</b> — 2/8 금속노조 창립, 6/10 현대제철 창립을 공휴 지급 개수에 포함</span></label>
+      <div class="field" id="colorSettingsSection">
+        <div class="color-head">
+          <span>막대를 밀어 색상 조정 후 저장</span>
+          <button type="button" id="resetColorsBtn">기본 색</button>
+        </div>
+        <div id="colorSwatchList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button type="button" id="saveColorsBtn">색상 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="card" id="calendarCard">
+    <div class="cal-head">
+      <div class="month-nav">
+        <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
+        <div class="month-label" id="monthLabel"></div>
+        <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal-actions">
+        <button type="button" class="small-btn" id="todayBtn">오늘</button>
+        <button type="button" class="small-btn" id="compareBtn">전체 조</button>
+        <button type="button" class="small-btn" id="fullCalBtn">크게 보기</button>
+        <button type="button" class="small-btn" id="shareCalBtn" style="background:#EFF6FF !important;color:#1D4ED8 !important;border:1px solid #BFDBFE !important;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px;" aria-label="달력 이미지 공유"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>공유</span></button>
+      </div>
+    </div>
+    <div id="monthView">
+      <div class="dow-row">
+        <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div>
+        <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div class="legend" id="legendRow"></div>
+    </div>
+    <div class="compare-wrap hidden" id="compareView">
+      <table class="compare" id="compareTable"></table>
+    </div>
+  </div>
+
+  <!-- Monthly Stats + 52h calculator -->
+  <div class="card">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="cap-panel" id="workCapPanel"></div>
+  </div>
+
+  <!-- Selected Day Floating Editor -->
+  <div id="detailBackdrop"></div>
+  <div class="card" id="detailCard">
+    <div class="detail-head">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+        <button type="button" class="icon-btn" id="detailPrevDayBtn" aria-label="이전 날짜">‹</button>
+        <div class="detail-date" id="detailDate">-</div>
+        <button type="button" class="icon-btn" id="detailNextDayBtn" aria-label="다음 날짜">›</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+        <div class="detail-base" id="detailBase" style="flex:1;min-width:140px;">-</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+          <button type="button" class="small-btn" id="detailColorBtn">설정</button>
+          <button type="button" class="small-btn hidden" id="clearOvBtn" style="background:#DC2626 !important;color:#FFFFFF !important;border:0 !important;font-weight:800 !important;">삭제</button>
+          <button type="button" class="small-btn" id="saveMemoBtn" style="background:#2563EB !important;color:#FFFFFF !important;border:0 !important;font-weight:800 !important;">저장</button>
+        </div>
+      </div>
+    </div>
+    <div class="ov-grid" id="ovGrid" style="grid-template-columns:repeat(3,1fr);">
+      <button type="button" class="ov-btn" data-leave-group="vac" id="vacGroupBtn">연차</button>
+      <button type="button" class="ov-btn" data-leave-group="hahu" id="hahuGroupBtn">하휴</button>
+      <button type="button" class="ov-btn" data-ov="공휴">공휴</button>
+      <button type="button" class="ov-btn" data-ov="경조">경조</button>
+      <button type="button" class="ov-btn" data-ov="특별">특별휴가</button>
+      <button type="button" class="ov-btn" data-ov="교육">교육</button>
+      <button type="button" class="ov-btn" data-ov="대근">대근·특근<br>(주)</button>
+      <button type="button" class="ov-btn" data-ov="야대">대근·특근<br>(야)</button>
+      <button type="button" class="ov-btn" data-ov="CUSTOM1" id="customLeaveBtn1" style="display:none;"></button>
+      <button type="button" class="ov-btn" data-ov="CUSTOM2" id="customLeaveBtn2" style="display:none;"></button>
+      <button type="button" class="ov-btn outing-toggle-btn" id="outingToggleBtn">외출</button>
+    </div>
+    <div id="leaveSubPicker" class="hidden" style="margin-top:8px;padding:10px;border-radius:12px;background:#F9FAFB;border:1.5px solid #D1D5DB;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span id="leaveSubTitle" style="font-size:13.5px;font-weight:800;color:#111827;">시간 선택</span>
+        <button type="button" id="leaveSubCloseBtn" style="appearance:none;border:0;background:#E5E7EB;color:#111827;font-size:12px;font-weight:800;padding:4px 9px;border-radius:7px;cursor:pointer;">닫기</button>
+      </div>
+      <div id="leaveSubBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+    </div>
+    <div class="outing-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;">
+        <div class="outing-info" style="flex:1;min-width:0;">
+          <b id="outingRowTitle">외출 (근무시간 차감)</b>
+          <small id="outingRowSub">연차·하휴·공휴 차감 없음 · 52h 계산에만 반영</small>
+        </div>
+        <button type="button" id="outingDelBtn" style="display:none;min-height:34px;padding:0 12px;border:1.5px solid #DC2626;border-radius:9px;background:#FEF2F2;color:#DC2626;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;align-items:center;justify-content:center;flex-shrink:0;">삭제</button>
+      </div>
+      <div class="outing-ctrl" style="justify-content:center;gap:18px;width:100%;">
+        <button type="button" class="outing-btn" id="outingMinusBtn" aria-label="시간 줄이기">−</button>
+        <div class="outing-val" id="outingVal" style="min-width:64px;text-align:center;">0h</div>
+        <button type="button" class="outing-btn" id="outingPlusBtn" aria-label="시간 늘리기">+</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span style="font-size:14px;font-weight:800;color:#111827;">메모 (최대 3개)</span>
+      </div>
+      <div class="memo-row">
+        <input type="text" class="memo-input" id="memoInput" placeholder="메모 1 (예: 병원, 약속)" style="flex:1;min-width:0;">
+        <button type="button" class="outing-del-btn" id="memoDelBtn1" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:#FEE2E2;color:#991B1B;font-size:12.5px;font-weight:800;cursor:pointer;">삭제</button>
+      </div>
+      <div class="memo-row">
+        <input type="text" class="memo-input" id="memoInput2" placeholder="메모 2 (선택)" style="flex:1;min-width:0;">
+        <button type="button" class="outing-del-btn" id="memoDelBtn2" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:#FEE2E2;color:#991B1B;font-size:12.5px;font-weight:800;cursor:pointer;">삭제</button>
+      </div>
+      <div class="memo-row">
+        <input type="text" class="memo-input" id="memoInput3" placeholder="메모 3 (선택)" style="flex:1;min-width:0;">
+        <button type="button" class="outing-del-btn" id="memoDelBtn3" style="display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:#FEE2E2;color:#991B1B;font-size:12.5px;font-weight:800;cursor:pointer;">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Annual Usage -->
+  <div class="card" id="annualCard">
+    <div class="annual-head">
+      <div class="annual-title" id="annualTitle"></div>
+      <div class="annual-badge" id="annualTotalBadge"></div>
+    </div>
+    <div class="annual-grid" id="annualGrid"></div>
+    <div class="usage-log hidden" id="usageLog"></div>
+  </div>
+</div>
+
+<button type="button" id="floatCloseFullBtn" class="cal-full-close" aria-label="크게 보기 닫기">✕ 닫기</button>
+
+<script>
+(function() {
+  'use strict';
+
+  // ---------- Presets ----------
+  // 현대제철 4조2교대: A/B/C/D 위상 TEAM_PHASE = [6, 2, 0, 4], 기준일 2027-01-01 C조 = 주간 2일차(D2)
+  // 주간연속 2교대 8+8: 14일 주기 (월~금 1조 주간 → 주말 휴무 → 월~금 2조 야간 → 주말 휴무), 2조가 매주 번갈아 근무
+  const PATTERN_8PLUS8 = '주주주주주휴휴야야야야야휴휴';
+  const PRESETS = [
+    { id: 'hyundai', group: '현대차그룹 계열사 (참고용)', name: '현대제철 4조2교대', desc: '주주휴휴야야휴휴 · 12h · 실10.5h · 26일 정산',
+      teams: 4, pattern: '주주휴휴야야휴휴', shiftHrs: 12, dayUnitHrs: 12, fiscal: '26', payCycle: '26', breakHrs: 1.5,
+      capMode: 'dynamic', fixedCap: 52,
+      phase: [6, 2, 0, 4], anchor: { date: '2027-01-01', idx: 1, team: 2 }, myTeam: 2, hours: '07-19',
+      blockConsec: true, holidayPause: true, companyHolidays: true, vacQuota: 21, hahuQuota: 5 },
+    { id: 'hmc', group: '현대차그룹 계열사 (참고용)', name: '현대자동차 8+8', desc: '주간연속 2교대 · 1조 06:45~15:30 / 2조 15:30~00:30 · 월~금',
+      teams: 2, teamLabels: ['1조', '2조'], pattern: PATTERN_8PLUS8, shiftHrs: 8, dayUnitHrs: 8, fiscal: 'cal', payCycle: 'cal', breakHrs: 0,
+      capMode: 'fixed', fixedCap: 52, hours: 'hm-0645',
+      anchor: { date: '2027-01-04', idx: 0, team: 0 }, myTeam: 0,
+      blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: 'kia', group: '현대차그룹 계열사 (참고용)', name: '기아 8+8', desc: '주간연속 2교대 · 1조 07:00~15:40 / 2조 15:40~00:30 · 월~금 (공장별 약간 차이)',
+      teams: 2, teamLabels: ['1조', '2조'], pattern: PATTERN_8PLUS8, shiftHrs: 8, dayUnitHrs: 8, fiscal: 'cal', payCycle: 'cal', breakHrs: 0,
+      capMode: 'fixed', fixedCap: 52, hours: 'kia-0700',
+      anchor: { date: '2027-01-04', idx: 0, team: 0 }, myTeam: 0,
+      blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: 'mobis', group: '현대차그룹 계열사 (참고용)', name: '현대모비스 8+8', desc: '주간연속 2교대 · 06:30~15:30 / 15:30~00:10 · 월~금 (3교대 사업장은 3조 2교대·4조 3교대 선택)',
+      teams: 2, teamLabels: ['1조', '2조'], pattern: PATTERN_8PLUS8, shiftHrs: 8, dayUnitHrs: 8, fiscal: 'cal', payCycle: 'cal', breakHrs: 0,
+      capMode: 'fixed', fixedCap: 52, hours: 'mobis-0630',
+      anchor: { date: '2027-01-04', idx: 0, team: 0 }, myTeam: 0,
+      blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: 'transys', group: '현대차그룹 계열사 (참고용)', name: '현대트랜시스 8+8', desc: '주간연속 2교대 · 성연공장 2026-01 기준 06:45~15:30 / 15:30~00:15 · 월~금',
+      teams: 2, teamLabels: ['1조', '2조'], pattern: PATTERN_8PLUS8, shiftHrs: 8, dayUnitHrs: 8, fiscal: 'cal', payCycle: 'cal', breakHrs: 0,
+      capMode: 'fixed', fixedCap: 52, hours: 'transys-0645',
+      anchor: { date: '2027-01-04', idx: 0, team: 0 }, myTeam: 0,
+      blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: '4x2a', group: '일반 교대 프리셋', name: '4조 2교대 (주주휴휴)', desc: '주주휴휴야야휴휴 · 12h', teams: 4, pattern: '주주휴휴야야휴휴', shiftHrs: 12, dayUnitHrs: 12, fiscal: '26', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: '4x2b', group: '일반 교대 프리셋', name: '4조 2교대 (주주야야)', desc: '주주야야휴휴휴휴 · 12h', teams: 4, pattern: '주주야야휴휴휴휴', shiftHrs: 12, dayUnitHrs: 12, fiscal: 'cal', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: '4x3', group: '일반 교대 프리셋', name: '4조 3교대', desc: '주주오오야야휴휴 · 8h', teams: 4, pattern: '주주오오야야휴휴', shiftHrs: 8, dayUnitHrs: 8, fiscal: 'cal', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: '3x2', group: '일반 교대 프리셋', name: '3조 2교대', desc: '주주야야휴휴 · 12h', teams: 3, pattern: '주주야야휴휴', shiftHrs: 12, dayUnitHrs: 12, fiscal: 'cal', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: '2x2', group: '일반 교대 프리셋', name: '2조 2교대', desc: '주주야야 · 12h', teams: 2, pattern: '주주야야', shiftHrs: 12, dayUnitHrs: 12, fiscal: 'cal', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 },
+    { id: 'custom', group: '내 패턴 직접 입력', name: '직접 입력', desc: '내 회사 패턴 자유 입력', teams: 4, pattern: '주주휴휴야야휴휴', shiftHrs: 12, dayUnitHrs: 12, fiscal: 'cal', payCycle: 'cal', breakHrs: 0, capMode: 'fixed', fixedCap: 52, blockConsec: false, holidayPause: false, companyHolidays: false, vacQuota: 15, hahuQuota: 5 }
+  ];
+
+  // ---------- Holidays (2026~2028) ----------
+  const HOLIDAYS = {
+    // 2026
+    '2026-01-01': '신정', '2026-02-08': '금속창립', '2026-02-16': '설연휴', '2026-02-17': '설날', '2026-02-18': '설연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체', '2026-05-01': '노동절', '2026-05-05': '어린이날',
+    '2026-05-24': '부처님', '2026-05-25': '대체', '2026-06-03': '지방선거', '2026-06-06': '현충일',
+    '2026-06-10': '회사창립', '2026-07-17': '제헌절', '2026-08-15': '광복절', '2026-08-17': '대체',
+    '2026-09-24': '추석연휴', '2026-09-25': '추석', '2026-09-26': '추석연휴',
+    '2026-10-03': '개천절', '2026-10-05': '대체', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+    // 2027 (공휴일 17일 + 대체공휴일 7일 + 창립기념일 2일)
+    '2027-01-01': '신정', '2027-02-06': '설연휴', '2027-02-07': '설날', '2027-02-08': '설연휴',
+    '2027-02-09': '설대체', '2027-03-01': '삼일절', '2027-05-01': '노동절', '2027-05-03': '노동대체',
+    '2027-05-05': '어린이날', '2027-05-13': '부처님', '2027-06-06': '현충일', '2027-06-10': '회사창립',
+    '2027-07-17': '제헌절', '2027-07-19': '제헌대체', '2027-08-15': '광복절', '2027-08-16': '광복대체',
+    '2027-09-14': '추석연휴', '2027-09-15': '추석', '2027-09-16': '추석연휴',
+    '2027-10-03': '개천절', '2027-10-04': '개천대체', '2027-10-09': '한글날', '2027-10-11': '한글대체',
+    '2027-12-25': '성탄절', '2027-12-27': '성탄대체',
+    // 2028
+    '2028-01-01': '신정', '2028-01-26': '설연휴', '2028-01-27': '설날', '2028-01-28': '설연휴',
+    '2028-02-08': '금속창립', '2028-03-01': '삼일절', '2028-04-12': '총선', '2028-05-01': '노동절', '2028-05-02': '부처님',
+    '2028-05-05': '어린이날', '2028-06-06': '현충일', '2028-06-10': '회사창립', '2028-07-17': '제헌절', '2028-08-15': '광복절',
+    '2028-10-02': '추석연휴', '2028-10-03': '추석·개천', '2028-10-04': '추석연휴', '2028-10-05': '추석대체',
+    '2028-10-09': '한글날', '2028-12-25': '성탄절'
+  };
+
+  // 2027-02-08 은 설연휴와 겹치므로 창립기념일을 따로 센다
+  const EXTRA_ANNIVERSARIES = {
+    '2026-02-08': '금속창립', '2026-06-10': '회사창립',
+    '2027-02-08': '금속창립', '2027-06-10': '회사창립',
+    '2028-02-08': '금속창립', '2028-06-10': '회사창립'
+  };
+
+  // 명절(설날·추석)은 대체공휴일 여부와 무관하게 무조건 4일 휴무로 두고 교대 주기를 멈췄다가 다음 날부터 이어서 진행
+  const HOLIDAY_PAUSE_DATES = new Set([
+    // 2026 설날·추석 (각 4일)
+    '2026-02-16', '2026-02-17', '2026-02-18', '2026-02-19',
+    '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27',
+    // 2027 설날·추석 (각 4일)
+    '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09',
+    '2027-09-14', '2027-09-15', '2027-09-16', '2027-09-17',
+    // 2028 설날·추석 (각 4일)
+    '2028-01-26', '2028-01-27', '2028-01-28', '2028-01-29',
+    '2028-10-02', '2028-10-03', '2028-10-04', '2028-10-05'
+  ]);
+  const HOLIDAY_PAUSE_LIST = Array.from(HOLIDAY_PAUSE_DATES).sort();
+
+  const HOURS_MAP = {
+    '07-19': { day: '07:00~19:00', night: '19:00~07:00', nightHrs: 8 },
+    '08-20': { day: '08:00~20:00', night: '20:00~08:00', nightHrs: 8 },
+    '06-18': { day: '06:00~18:00', night: '18:00~06:00', nightHrs: 7 },
+    'hm-0645': { day: '06:45~15:30', night: '15:30~00:30', nightHrs: 2.5 },
+    'kia-0700': { day: '07:00~15:40', night: '15:40~00:30', nightHrs: 2.5 },
+    'mobis-0630': { day: '06:30~15:30', night: '15:30~00:10', nightHrs: 2.2 },
+    'transys-0645': { day: '06:45~15:30', night: '15:30~00:15', nightHrs: 2.3 }
+  };
+
+  const DOW_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  const TEAM_LETTERS = ['A조', 'B조', 'C조', 'D조'];
+  const PATTERN_CHARS = '주오야비휴';
+
+  // ---------- Utils ----------
+  function lsGet(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseKey(k) { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function diffDays(a, b) {
+    const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((utcA - utcB) / 86400000);
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function fmtCount(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+  function fmtHrs(n) { const r = Math.round(n * 100) / 100; return String(r); }
+
+  // ---------- User-customizable calendar colors (11 items) ----------
+  const COLOR_ITEMS = [
+    { key: 'cfg:col_day', label: '주간', def: '#DCEBFF', defFg: '#0D47A1', css: 'day' },
+    { key: 'cfg:col_night', label: '야간', def: '#EAE1FF', defFg: '#4C1D95', css: 'night' },
+    { key: 'cfg:col_off', label: '휴무', def: '#ECEFF3', defFg: '#374151', css: 'off' },
+    { key: 'cfg:col_vac', label: '연차', def: '#D5F5E3', defFg: '#065F46', css: 'vac' },
+    { key: 'cfg:col_hahu', label: '하휴', def: '#DBEAFE', defFg: '#1E40AF', css: 'hahu' },
+    { key: 'cfg:col_gonghu', label: '공휴', def: '#1E3A5F', defFg: '#FFFFFF', css: 'gonghu' },
+    { key: 'cfg:col_gyeongjo', label: '경조', def: '#E5E7EB', defFg: '#1F2937', css: 'gyeongjo' },
+    { key: 'cfg:col_ot_day', label: '대근·특근(주)', def: '#FDE2E2', defFg: '#991B1B', css: 'ot-day' },
+    { key: 'cfg:col_ot_night', label: '대근·특근(야)', def: '#F3E8FF', defFg: '#6B21A8', css: 'ot-night' },
+    { key: 'cfg:col_outing', label: '외출', def: '#FFEDD5', defFg: '#9A3412', css: 'outing' },
+    { key: 'cfg:col_edu', label: '교육', def: '#CCFBF1', defFg: '#0F766E', css: 'edu' }
+  ];
+  function autoFg(hex) {
+    const c = (hex || '').replace('#', '');
+    if (c.length !== 6) return '#111827';
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum < 0.55 ? '#FFFFFF' : '#111827';
+  }
+  function hexToHue(hex) {
+    const c = (hex || '').replace('#', '');
+    if (c.length !== 6) return 210;
+    const r = parseInt(c.slice(0, 2), 16) / 255;
+    const g = parseInt(c.slice(2, 4), 16) / 255;
+    const b = parseInt(c.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    if (d === 0) return 0;
+    let h = 0;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    return Math.round((h * 60 + 360) % 360);
+  }
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const toH = x => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
+    return '#' + toH(f(0)) + toH(f(8)) + toH(f(4));
+  }
+  let draftColors = {};
+  function syncDraftColors() {
+    draftColors = {};
+    COLOR_ITEMS.forEach(item => {
+      draftColors[item.key] = lsGet(item.key, item.def).toUpperCase();
+    });
+  }
+  // 0~345 = 선명한 무지개(빨·주·노·초·파·남·보), 346~374 = 회색, 375~400 = 검정
+  function sliderToBgFg(val) {
+    if (val >= 375) return ['#111827', '#FFFFFF'];
+    if (val > 345) return ['#4B5563', '#FFFFFF'];
+    const h = Math.round((val / 345) * 300);
+    // 노란색(38~65°)은 눈부시지 않게 진한 글자색, 나머지는 선명한 진한 원색 + 흰 글자
+    const l = (h >= 38 && h <= 65) ? 54 : (h >= 195 && h <= 265 ? 44 : 46);
+    const bg = hslToHex(h, 86, l);
+    const fg = autoFg(bg);
+    return [bg, fg];
+  }
+  function hexToSliderVal(hex) {
+    const up = (hex || '').toUpperCase();
+    if (up === '#111827' || up === '#000000') return 400;
+    if (up === '#4B5563') return 360;
+    const h = Math.min(300, hexToHue(up));
+    return Math.round((h / 300) * 345);
+  }
+
+  function parsePatternStr(str) {
+    const clean = String(str || '').replace(/\s+/g, '');
+    const chars = Array.from(clean).filter(ch => PATTERN_CHARS.includes(ch));
+    return chars.length >= 2 ? chars : Array.from('주주휴휴야야휴휴');
+  }
+  function shiftType(ch) {
+    if (ch === '주') return 'day';
+    if (ch === '오') return 'eve';
+    if (ch === '야') return 'night';
+    return 'off';
+  }
+  function shiftLabel(ch) {
+    if (ch === '주') return '주간';
+    if (ch === '오') return '오후';
+    if (ch === '야') return '야간';
+    if (ch === '비') return '비번';
+    return '휴무';
+  }
+  function genericPhase(teams, L) {
+    const step = L / teams;
+    const arr = [];
+    for (let t = 0; t < teams; t++) arr.push(mod(-Math.round(t * step), L));
+    return arr;
+  }
+  function parsePhase(str, teams, L) {
+    if (!str) return null;
+    const arr = String(str).split(',').map(Number);
+    if (arr.length < teams) return null;
+    if (arr.some(n => isNaN(n) || n < 0 || n >= L)) return null;
+    return arr.slice(0, teams);
+  }
+
+  // ---------- State ----------
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = toKey(today);
+
+  const storedPresetId = lsGet('cfg:preset', '');
+  const P0 = PRESETS.find(p => p.id === storedPresetId) || PRESETS.find(p => p.id === 'hyundai');
+
+  let presetId = P0.id;
+  let pattern = parsePatternStr(lsGet('cfg:pattern', P0.pattern)).join('');
+  let teamCount = Math.min(4, Math.max(2, Number(lsGet('cfg:team_count', String(P0.teams))) || P0.teams));
+  let myTeam = mod(Number(lsGet('cfg:team', String(P0.myTeam !== undefined ? P0.myTeam : 0))) || 0, teamCount);
+  let anchorDate = lsGet('cfg:anchor_date', P0.anchor ? P0.anchor.date : '2027-01-01');
+  let anchorTeam = mod(Number(lsGet('cfg:anchor_team', String(P0.anchor ? P0.anchor.team : myTeam))) || 0, teamCount);
+  let anchorIdx = Number(lsGet('cfg:anchor_idx', String(P0.anchor ? P0.anchor.idx : 0)));
+  {
+    const L0 = parsePatternStr(pattern).length;
+    if (isNaN(anchorIdx) || anchorIdx < 0 || anchorIdx >= L0) anchorIdx = 0;
+  }
+  let teamPhase = parsePhase(lsGet('cfg:team_phase', ''), teamCount, parsePatternStr(pattern).length)
+    || (P0.phase ? P0.phase.slice(0, teamCount) : genericPhase(teamCount, parsePatternStr(pattern).length));
+  if (teamPhase.length < teamCount) teamPhase = genericPhase(teamCount, parsePatternStr(pattern).length);
+
+  function getPreset(id) { return PRESETS.find(p => p.id === id) || PRESETS[0]; }
+  function presetTeamLabels(p) {
+    const pObj = p || getPreset(presetId);
+    return (pObj && pObj.teamLabels) ? pObj.teamLabels : TEAM_LETTERS;
+  }
+  function teamName(i) { const arr = presetTeamLabels(); return arr[i] || TEAM_LETTERS[i] || ('조' + (i + 1)); }
+
+  // 사업장별 근무시간 · 휴게 · 주간 한도 (개별 설정)
+  let shiftHrs = Number(lsGet('cfg:shift_hrs', String(P0.shiftHrs !== undefined ? P0.shiftHrs : 12)));
+  if (isNaN(shiftHrs) || shiftHrs < 1 || shiftHrs > 24) shiftHrs = P0.shiftHrs || 12;
+  // 1일 기준 시간(휴가 차감 단위) — cfg:day_unit_hrs, 이전 버전 cfg:leave_mode 와 호환
+  let dayUnitHrs = Number(lsGet('cfg:day_unit_hrs', lsGet('cfg:leave_mode', String(P0.dayUnitHrs || 12))));
+  if (dayUnitHrs !== 12 && dayUnitHrs !== 8) dayUnitHrs = (P0.dayUnitHrs === 8) ? 8 : 12;
+  let capMode = lsGet('cfg:cap_mode', P0.capMode || 'fixed');
+  if (capMode !== 'fixed' && capMode !== 'dynamic') capMode = 'fixed';
+  let fixedCap = Number(lsGet('cfg:fixed_cap', String(P0.fixedCap || 52)));
+  if (isNaN(fixedCap)) fixedCap = 52;
+  fixedCap = Math.min(68, Math.max(40, Math.round(fixedCap)));
+  let fiscalMode = lsGet('cfg:fiscal_mode', P0.fiscal);
+  if (fiscalMode !== '26' && fiscalMode !== 'cal') fiscalMode = 'cal';
+  let payCycle = lsGet('cfg:pay_cycle', P0.payCycle);
+  if (payCycle !== '26' && payCycle !== 'cal') payCycle = 'cal';
+  let breakHrs = Number(lsGet('cfg:break_hrs', String(P0.breakHrs)));
+  if (isNaN(breakHrs) || breakHrs < 0 || breakHrs > 12) breakHrs = P0.breakHrs;
+  let hoursKey = lsGet('cfg:hours', P0.hours || '07-19');
+  if (!HOURS_MAP[hoursKey]) hoursKey = '07-19';
+  let blockConsec = lsGet('cfg:block_consec', P0.blockConsec ? '1' : '0') === '1';
+  let holidayPause = lsGet('cfg:holiday_pause', P0.holidayPause ? '1' : '0') === '1';
+  let companyHolidays = lsGet('cfg:company_holidays', P0.companyHolidays ? '1' : '0') === '1';
+
+  // 내 휴가·연차 설정 (개인별) — cfg:vac_quota / cfg:hahu_quota / cfg:custom_leave_*
+  let vacQuota = Number(lsGet('cfg:vac_quota', lsGet('cfg:yeoncha_quota', String(P0.vacQuota !== undefined ? P0.vacQuota : 15))));
+  if (isNaN(vacQuota) || vacQuota < 0) vacQuota = 0;
+  vacQuota = Math.min(40, Math.round(vacQuota * 2) / 2);
+  let hahuQuota = Number(lsGet('cfg:hahu_quota', String(P0.hahuQuota !== undefined ? P0.hahuQuota : 5)));
+  if (isNaN(hahuQuota) || hahuQuota < 0) hahuQuota = 0;
+  hahuQuota = Math.min(15, Math.round(hahuQuota * 2) / 2);
+  let customLeave1Name = lsGet('cfg:custom_leave_1_name', '');
+  let customLeave1Quota = Math.max(0, Number(lsGet('cfg:custom_leave_1_quota', '0')) || 0);
+  let customLeave2Name = lsGet('cfg:custom_leave_2_name', '');
+  let customLeave2Quota = Math.max(0, Number(lsGet('cfg:custom_leave_2_quota', '0')) || 0);
+  let customFieldsOpen = (customLeave1Name.trim().length > 0 && customLeave1Quota > 0) || (customLeave2Name.trim().length > 0 && customLeave2Quota > 0);
+  function customLeaveDef(n) {
+    const name = (n === 1 ? customLeave1Name : customLeave2Name).trim();
+    const quota = n === 1 ? customLeave1Quota : customLeave2Quota;
+    const active = name.length > 0 && quota > 0;
+    return { key: 'CUSTOM' + n, n: n, name: name, quota: quota, active: active, short: name ? name.slice(0, 4) : ('추가' + n) };
+  }
+  function activeCustomLeaves() { return [customLeaveDef(1), customLeaveDef(2)].filter(d => d.active); }
+
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let selectedKey = todayKey;
+  let compareMode = false;
+  let settingsOpen = false;
+  let openUsageCategory = '';
+  let outingPanelOpen = false;
+
+  // ---------- Derived helpers ----------
+  let cycleCache = { pattern: null, arr: null };
+  function getCycle() {
+    if (cycleCache.pattern === pattern) return cycleCache.arr;
+    const seq = parsePatternStr(pattern);
+    const counts = {};
+    const arr = seq.map((ch, idx) => {
+      counts[ch] = (counts[ch] || 0) + 1;
+      const label = shiftLabel(ch);
+      return { idx, ch, type: shiftType(ch), short: ch, label, ordinal: counts[ch], full: label + ' ' + counts[ch] + '일차' };
+    });
+    cycleCache = { pattern, arr };
+    return arr;
+  }
+
+  function phaseOf(t) { return teamPhase[t] || 0; }
+
+  function effectiveDiffDays(dateObj) {
+    const anchorObj = parseKey(anchorDate);
+    const raw = diffDays(dateObj, anchorObj);
+    if (raw === 0 || !holidayPause) return raw;
+    const tk = toKey(dateObj);
+    const ak = anchorDate;
+    let paused = 0;
+    if (raw > 0) {
+      for (const pk of HOLIDAY_PAUSE_LIST) {
+        if (pk > ak && pk <= tk) paused++;
+      }
+      return raw - paused;
+    }
+    for (const pk of HOLIDAY_PAUSE_LIST) {
+      if (pk >= tk && pk < ak) paused++;
+    }
+    return raw + paused;
+  }
+
+  function getShift(dt, teamIdx) {
+    const dk = toKey(dt);
+    if (holidayPause && HOLIDAY_PAUSE_DATES.has(dk)) {
+      const hName = HOLIDAYS[dk] || '명절';
+      return { idx: -1, ch: '휴', type: 'off', short: '휴', label: '휴무', ordinal: 0, full: '명절 휴무 (' + hName + ')', isHolidayPause: true };
+    }
+    const cyc = getCycle();
+    const L = cyc.length;
+    const effD = effectiveDiffDays(dt);
+    const idx = mod(anchorIdx + effD + phaseOf(teamIdx) - phaseOf(anchorTeam), L);
+    return cyc[idx];
+  }
+
+  function getOverride(k) { return lsGet('ov:' + k, ''); }
+  function getMemo(k) { return lsGet('memo:' + k, ''); }
+  // 메모는 최대 3줄을 '\n'으로 구분해 memo:{dateKey} 한 곳에 저장 (구버전 1줄 메모와 호환)
+  function getMemoLines(k) {
+    const raw = getMemo(k);
+    if (!raw) return ['', '', ''];
+    const parts = raw.split('\n');
+    return [(parts[0] || '').trim(), (parts[1] || '').trim(), (parts[2] || '').trim()];
+  }
+  function setMemoLines(k, lines) {
+    const val = lines.map(t => String(t || '').trim()).filter(Boolean).join('\n');
+    if (val) lsSet('memo:' + k, val);
+    else lsDel('memo:' + k);
+  }
+  function getOuting(k) {
+    const v = Number(lsGet('outing:' + k, '0'));
+    return (isNaN(v) || v < 0) ? 0 : Math.min(12, v);
+  }
+  function setOuting(k, hrs) {
+    const clamped = Math.max(0, Math.min(12, Math.round(hrs)));
+    if (clamped === 0) lsDel('outing:' + k);
+    else lsSet('outing:' + k, String(clamped));
+  }
+  // 대근·특근 시간 선택(4h/8h/12h): 2시간당 15분 휴게 제외 실근무 시간. 미선택 시 기본 실근무(netShiftHrs) 유지
+  function getOtHrs(dateKey) {
+    const raw = lsGet('ot_hrs:' + dateKey, '');
+    if (raw === '4') return 3.5;   // 4h - 0.5h 휴게
+    if (raw === '8') return 7;     // 8h - 1h 휴게
+    if (raw === '12') return 10.5; // 12h - 1.5h 휴게
+    return netShiftHrs();
+  }
+  function getOtSubLbl(dateKey) {
+    const raw = lsGet('ot_hrs:' + dateKey, '');
+    if (raw === '4') return ' 4h';
+    if (raw === '8') return ' 8h';
+    return '';
+  }
+  // 교육 시간: 근무일(주/야/오후)은 휴게 제외 실근무시간이 기본, 휴무일은 0h. 날짜별 edu:{dateKey}에 저장
+  function defaultEduHrs(dateKey) {
+    const s = getShift(parseKey(dateKey), myTeam);
+    return (s.type === 'day' || s.type === 'night' || s.type === 'eve') ? netShiftHrs() : 0;
+  }
+  function getEduHrs(dateKey) {
+    const def = defaultEduHrs(dateKey);
+    const raw = lsGet('edu:' + dateKey, '');
+    if (raw === '') return def;
+    const v = Number(raw);
+    return (isNaN(v) || v < 0) ? def : Math.min(24, v);
+  }
+  function setEduHrs(dateKey, hrs) {
+    const def = defaultEduHrs(dateKey);
+    const clamped = Math.max(0, Math.min(24, Math.round(hrs * 2) / 2));
+    if (clamped === def) lsDel('edu:' + dateKey);
+    else lsSet('edu:' + dateKey, String(clamped));
+  }
+
+  function isNightWorked(dt) {
+    const k = toKey(dt);
+    const ov = getOverride(k);
+    if (ov === '야특' || ov === '야대') return true;
+    if (ov === '연차' || ov === '공휴' || ov === '경조' || ov === '특별' || ov === '하휴12' || ov === '대휴' || ov === '특근' || ov === '대근' || ov === '교육' || ov === 'CUSTOM1' || ov === 'CUSTOM2') return false;
+    return getShift(dt, myTeam).type === 'night';
+  }
+  function isDayWorked(dt) {
+    const k = toKey(dt);
+    const ov = getOverride(k);
+    if (ov === '특근' || ov === '대근' || ov === '교육') return true;
+    if (ov === '연차' || ov === '공휴' || ov === '경조' || ov === '특별' || ov === '하휴12' || ov === '대휴' || ov === '야특' || ov === '야대' || ov === 'CUSTOM1' || ov === 'CUSTOM2') return false;
+    return getShift(dt, myTeam).type === 'day';
+  }
+
+  function ovClass(ov) {
+    if (ov === 'CUSTOM1' || ov === 'CUSTOM2') return 'vac';
+    if (ov === '하휴4' || ov === '하휴' || ov === '하휴12') return 'hahu';
+    if (ov === '공휴') return 'gonghu';
+    if (ov === '경조') return 'gyeongjo';
+    if (ov === '특별') return 'special';
+    if (ov === '연차' || ov === '연차8' || ov === '반차') return 'vac';
+    if (ov === '특근' || ov === '대근') return 'ot-day';
+    if (ov === '야특' || ov === '야대') return 'ot-night';
+    if (ov === '대휴') return 'ot';
+    if (ov === '교육') return 'edu';
+    return 'off';
+  }
+  function ovShortLabel(ov) {
+    if (ov === 'CUSTOM1') return customLeaveDef(1).short;
+    if (ov === 'CUSTOM2') return customLeaveDef(2).short;
+    const m = { '연차8': '연8h', '연차': '연12h', '반차': '연4h', '하휴12': '하12h', '하휴': '하8h', '하휴4': '하4h', '공휴': '공휴', '대근': '주대', '야대': '야대', '특근': '특근', '야특': '야특', '대휴': '대휴', '교육': '교육', '경조': '경조', '특별': '특별' };
+    return m[ov] || ov;
+  }
+  function ovHeroLabel(ov) {
+    if (ov === 'CUSTOM1') return customLeaveDef(1).short;
+    if (ov === 'CUSTOM2') return customLeaveDef(2).short;
+    const m = { '연차8': '연8', '연차': '연12', '반차': '연4', '하휴12': '하12', '하휴': '하8', '하휴4': '하4', '공휴': '공휴', '대휴': '대휴', '교육': '교육', '경조': '경조', '특별': '특별', '특근': '특근(주)', '야특': '특근(야)', '대근': '대근(주)', '야대': '대근(야)' };
+    return m[ov] || ov;
+  }
+
+  function nominalShiftHrs() { return shiftHrs; }
+  function netShiftHrs() { return Math.max(0, Math.round((shiftHrs - breakHrs) * 100) / 100); }
+  // 주간/야간 시간대 표시 여부 (오후조 '오' 가 없는 패턴이면 시각 표시)
+  function usesClockRange() {
+    return !getCycle().some(c => c.ch === '오');
+  }
+  // 주간 근로시간 한도: 고정 한도(사업장별 40~68h) 또는 현대제철 동적(3일 이하 52h / 4일 이상 60h)
+  function weekLimitFor(baseWorkDays) {
+    return capMode === 'dynamic' ? (baseWorkDays >= 4 ? 60 : 52) : fixedCap;
+  }
+  function presetUsesDynamicRule() { return presetId === 'hyundai' && capMode === 'dynamic'; }
+
+  // 하루 실근무 시간 (단일 기준): 기본·특근·대근·교육 전부 휴게시간 제외(10.5h 등), 부분 휴가는 휴게 미차감, 외출은 차감
+  function dayWorkedHrs(dt) {
+    const k = toKey(dt);
+    const s = getShift(dt, myTeam);
+    const ov = getOverride(k);
+    const out = getOuting(k);
+    const net = netShiftHrs();
+    const isWorkShift = s.type === 'day' || s.type === 'night' || s.type === 'eve';
+    let base;
+    if (ov === '연차' || ov === '공휴' || ov === '경조' || ov === '특별' || ov === '하휴12' || ov === '대휴' || ov === 'CUSTOM1' || ov === 'CUSTOM2') {
+      base = 0;
+    } else if (ov === '교육') {
+      base = getEduHrs(k);
+    } else if (ov === '특근' || ov === '야특' || ov === '대근' || ov === '야대') {
+      base = getOtHrs(k);
+    } else if (ov === '반차' || ov === '하휴4') {
+      // 부분 휴가(4h)는 휴게 미차감: 교대 근무시간 − 4h
+      base = isWorkShift ? Math.max(0, shiftHrs - 4) : 0;
+    } else if (ov === '연차8' || ov === '하휴') {
+      // 부분 휴가(8h)는 휴게 미차감: 교대 근무시간 − 8h
+      base = isWorkShift ? Math.max(0, shiftHrs - 8) : 0;
+    } else {
+      base = isWorkShift ? net : 0;
+    }
+    return Math.max(0, Math.round((base - out) * 100) / 100);
+  }
+
+  function getPeriod() {
+    if (payCycle === '26') {
+      return { start: new Date(viewYear, viewMonth - 1, 26), end: new Date(viewYear, viewMonth, 25) };
+    }
+    return { start: new Date(viewYear, viewMonth, 1), end: new Date(viewYear, viewMonth + 1, 0) };
+  }
+
+  function getWeekInfo(selKey) {
+    const net = netShiftHrs();
+    const selDt = parseKey(selKey);
+    const selDow = selDt.getDay();
+    const monOffset = selDow === 0 ? -6 : 1 - selDow;
+    const monDt = new Date(selDt.getFullYear(), selDt.getMonth(), selDt.getDate() + monOffset);
+    const sunDt = new Date(monDt.getFullYear(), monDt.getMonth(), monDt.getDate() + 6);
+    let weekHrs = 0, baseWorkDays = 0, extraWorkDays = 0, weekOuting = 0, otDaySlots = 0, otNightSlots = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monDt.getFullYear(), monDt.getMonth(), monDt.getDate() + i);
+      const dk = toKey(d);
+      const dov = getOverride(dk);
+      const bs = getShift(d, myTeam);
+      if (bs.type === 'day' || bs.type === 'night' || bs.type === 'eve') baseWorkDays++;
+      if (dov === '특근' || dov === '야특' || dov === '대근' || dov === '야대') extraWorkDays++;
+      weekOuting += getOuting(dk);
+      weekHrs += dayWorkedHrs(d);
+      if (!isDayWorked(d) && !isNightWorked(d)) {
+        const dayOK = !blockConsec || !isNightWorked(addDays(d, -1));
+        const nightOK = !blockConsec || !isDayWorked(addDays(d, 1));
+        if (dayOK) otDaySlots++;
+        if (nightOK) otNightSlots++;
+      }
+    }
+    weekHrs = Math.round(weekHrs * 100) / 100;
+    const weekLimit = weekLimitFor(baseWorkDays);
+    const useRule = presetUsesDynamicRule();
+    const ruleReqOuting = (useRule && baseWorkDays === 3 && extraWorkDays >= 2) ? 4.5
+      : (useRule && baseWorkDays === 4 && extraWorkDays >= 2) ? 3
+      : null;
+    const weekRemain = Math.round((weekLimit - weekHrs) * 100) / 100;
+    const weekExcess = Math.max(0, Math.round((weekHrs - weekLimit) * 100) / 100);
+    const weekOver = ruleReqOuting !== null
+      ? Math.max(0, Math.round((ruleReqOuting - weekOuting) * 100) / 100)
+      : weekExcess;
+    const weekPct = Math.min(100, Math.round((weekHrs / weekLimit) * 100));
+    const weekCls = weekOver > 0 ? 'over' : 'ok';
+    let weekStatus;
+    if (weekOver > 0) {
+      weekStatus = ruleReqOuting !== null
+        ? '회사 기준 외출 ' + fmtHrs(weekOver) + 'h 필요'
+        : '초과 +' + fmtHrs(weekOver) + 'h · 외출 ' + fmtHrs(weekOver) + 'h 필요';
+    } else if (weekRemain < net) {
+      weekStatus = '여유 ' + fmtHrs(Math.max(0, weekRemain)) + 'h (대근 불가 · ' + fmtHrs(net) + 'h 필요)';
+    } else if (otDaySlots === 0 && otNightSlots === 0) {
+      weekStatus = '여유 ' + fmtHrs(weekRemain) + 'h (대근 불가 · ' + (blockConsec ? '휴무/연속근무' : '휴무 없음') + ')';
+    } else if (otDaySlots === 0) {
+      weekStatus = '여유 ' + fmtHrs(weekRemain) + 'h (야간 대근만 가능)';
+    } else if (otNightSlots === 0) {
+      weekStatus = '여유 ' + fmtHrs(weekRemain) + 'h (주간 대근만 가능)';
+    } else {
+      weekStatus = '여유 ' + fmtHrs(weekRemain) + 'h (대근 ' + Math.floor(weekRemain / net) + '개 가능)';
+    }
+    return { weekHrs, weekLimit, baseWorkDays, extraWorkDays, ruleReqOuting, weekRemain, weekExcess, weekOver, weekPct, weekCls, weekStatus, otDaySlots, otNightSlots, monDt, sunDt };
+  }
+
+  function holDisplay(k) {
+    const h = HOLIDAYS[k];
+    if (h) {
+      if ((h === '금속창립' || h === '회사창립') && !companyHolidays) return '';
+      return h;
+    }
+    if (holidayPause && HOLIDAY_PAUSE_DATES.has(k)) return '명절';
+    return '';
+  }
+
+  // ---------- Elements ----------
+  const els = {
+    patternSubtitle: document.getElementById('patternSubtitle'),
+    toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
+    anchorCard: document.getElementById('anchorCard'),
+    closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+    presetRow: document.getElementById('presetRow'),
+    customPatternInput: document.getElementById('customPatternInput'),
+    teamCountSelect: document.getElementById('teamCountSelect'),
+    anchorDateInput: document.getElementById('anchorDateInput'),
+    cyclePicker: document.getElementById('cyclePicker'),
+    hoursField: document.getElementById('hoursField'),
+    hoursSelect: document.getElementById('hoursSelect'),
+    shiftHrsSelect: document.getElementById('shiftHrsSelect'),
+    capModeSelect: document.getElementById('capModeSelect'),
+    fixedCapInput: document.getElementById('fixedCapInput'),
+    dayUnitSelect: document.getElementById('dayUnitSelect'),
+    breakHrsSelect: document.getElementById('breakHrsSelect'),
+    payCycleSelect: document.getElementById('payCycleSelect'),
+    fiscalModeSelect: document.getElementById('fiscalModeSelect'),
+    vacQuotaInput: document.getElementById('vacQuotaInput'),
+    hahuQuotaInput: document.getElementById('hahuQuotaInput'),
+    customLeaveToggle: document.getElementById('customLeaveToggle'),
+    customLeaveFields: document.getElementById('customLeaveFields'),
+    customLeave1Name: document.getElementById('customLeave1Name'),
+    customLeave1Quota: document.getElementById('customLeave1Quota'),
+    customLeave2Name: document.getElementById('customLeave2Name'),
+    customLeave2Quota: document.getElementById('customLeave2Quota'),
+    blockConsecChk: document.getElementById('blockConsecChk'),
+    holidayPauseChk: document.getElementById('holidayPauseChk'),
+    companyHolidaysChk: document.getElementById('companyHolidaysChk'),
+    todayLabel: document.getElementById('todayLabel'),
+    heroShift: document.getElementById('heroShift'),
+    heroTime: document.getElementById('heroTime'),
+    heroMeta: document.getElementById('heroMeta'),
+    teamSeg: document.getElementById('teamSeg'),
+    todayAllTeams: document.getElementById('todayAllTeams'),
+    statsGrid: document.getElementById('statsGrid'),
+    workCapPanel: document.getElementById('workCapPanel'),
+    monthLabel: document.getElementById('monthLabel'),
+    daysGrid: document.getElementById('daysGrid'),
+    monthView: document.getElementById('monthView'),
+    compareView: document.getElementById('compareView'),
+    compareTable: document.getElementById('compareTable'),
+    compareBtn: document.getElementById('compareBtn'),
+    fullCalBtn: document.getElementById('fullCalBtn'),
+    detailBackdrop: document.getElementById('detailBackdrop'),
+    detailCard: document.getElementById('detailCard'),
+    detailDate: document.getElementById('detailDate'),
+    detailBase: document.getElementById('detailBase'),
+    detailPrevDayBtn: document.getElementById('detailPrevDayBtn'),
+    detailNextDayBtn: document.getElementById('detailNextDayBtn'),
+    detailColorBtn: document.getElementById('detailColorBtn'),
+    closeDetailBtn: document.getElementById('closeDetailBtn'),
+    clearOvBtn: document.getElementById('clearOvBtn'),
+    ovGrid: document.getElementById('ovGrid'),
+    outingRowTitle: document.getElementById('outingRowTitle'),
+    outingRowSub: document.getElementById('outingRowSub'),
+    outingVal: document.getElementById('outingVal'),
+    outingMinusBtn: document.getElementById('outingMinusBtn'),
+    outingPlusBtn: document.getElementById('outingPlusBtn'),
+    outingDelBtn: document.getElementById('outingDelBtn'),
+    memoInput: document.getElementById('memoInput'),
+    memoInput2: document.getElementById('memoInput2'),
+    memoInput3: document.getElementById('memoInput3'),
+    memoDelBtn1: document.getElementById('memoDelBtn1'),
+    memoDelBtn2: document.getElementById('memoDelBtn2'),
+    memoDelBtn3: document.getElementById('memoDelBtn3'),
+    saveMemoBtn: document.getElementById('saveMemoBtn'),
+    annualTitle: document.getElementById('annualTitle'),
+    annualTotalBadge: document.getElementById('annualTotalBadge'),
+    annualGrid: document.getElementById('annualGrid'),
+    usageLog: document.getElementById('usageLog'),
+    undoBtn: document.getElementById('undoBtn'),
+    resetAllBtn: document.getElementById('resetAllBtn'),
+    resetConfirmModal: document.getElementById('resetConfirmModal'),
+    cancelResetAllBtn: document.getElementById('cancelResetAllBtn'),
+    confirmResetAllBtn: document.getElementById('confirmResetAllBtn'),
+    gyeongjoModal: document.getElementById('gyeongjoModal'),
+    closeGyeongjoBtn: document.getElementById('closeGyeongjoBtn'),
+    gjRegionLocal: document.getElementById('gjRegionLocal'),
+    gjRegionOther: document.getElementById('gjRegionOther'),
+    gjList: document.getElementById('gjList'),
+    colorSwatchList: document.getElementById('colorSwatchList'),
+    resetColorsBtn: document.getElementById('resetColorsBtn'),
+    saveColorsBtn: document.getElementById('saveColorsBtn'),
+    vacGroupBtn: document.getElementById('vacGroupBtn'),
+    hahuGroupBtn: document.getElementById('hahuGroupBtn'),
+    leaveSubPicker: document.getElementById('leaveSubPicker'),
+    leaveSubTitle: document.getElementById('leaveSubTitle'),
+    leaveSubBtns: document.getElementById('leaveSubBtns'),
+    leaveSubCloseBtn: document.getElementById('leaveSubCloseBtn'),
+    customLeaveBtn1: document.getElementById('customLeaveBtn1'),
+    customLeaveBtn2: document.getElementById('customLeaveBtn2'),
+    legendRow: document.getElementById('legendRow'),
+    shareCalBtn: document.getElementById('shareCalBtn'),
+    floatCloseFullBtn: document.getElementById('floatCloseFullBtn'),
+    overLimitModal: document.getElementById('overLimitModal'),
+    overLimitMsg: document.getElementById('overLimitMsg'),
+    overLimitSub: document.getElementById('overLimitSub'),
+    overLimitOutingBtn: document.getElementById('overLimitOutingBtn'),
+    overLimitCloseBtn: document.getElementById('overLimitCloseBtn'),
+    gjTitle: document.getElementById('gjTitle'),
+    gjSubtitle: document.getElementById('gjSubtitle'),
+    gjRegionWrap: document.getElementById('gjRegionWrap'),
+    gjNote: document.getElementById('gjNote'),
+    gjGeneric: document.getElementById('gjGeneric'),
+    gjGenDate: document.getElementById('gjGenDate'),
+    gjGenMemo: document.getElementById('gjGenMemo'),
+    gjGenApplyBtn: document.getElementById('gjGenApplyBtn'),
+    gjGenInfo: document.getElementById('gjGenInfo'),
+    gjGenDateLabel: document.getElementById('gjGenDateLabel')
+  };
+
+  // ---------- Persist ----------
+  function persistConfig() {
+    lsSet('cfg:preset', presetId);
+    lsSet('cfg:pattern', pattern);
+    lsSet('cfg:team_count', String(teamCount));
+    lsSet('cfg:team', String(myTeam));
+    lsSet('cfg:anchor_date', anchorDate);
+    lsSet('cfg:anchor_idx', String(anchorIdx));
+    lsSet('cfg:anchor_team', String(anchorTeam));
+    lsSet('cfg:team_phase', teamPhase.join(','));
+    lsSet('cfg:shift_hrs', String(shiftHrs));
+    lsSet('cfg:break_hrs', String(breakHrs));
+    lsSet('cfg:cap_mode', capMode);
+    lsSet('cfg:fixed_cap', String(fixedCap));
+    lsSet('cfg:day_unit_hrs', String(dayUnitHrs));
+    lsSet('cfg:leave_mode', dayUnitHrs === 12 ? '12' : '8');
+    lsSet('cfg:fiscal_mode', fiscalMode);
+    lsSet('cfg:pay_cycle', payCycle);
+    lsSet('cfg:hours', hoursKey);
+    lsSet('cfg:block_consec', blockConsec ? '1' : '0');
+    lsSet('cfg:holiday_pause', holidayPause ? '1' : '0');
+    lsSet('cfg:company_holidays', companyHolidays ? '1' : '0');
+    lsSet('cfg:vac_quota', String(vacQuota));
+    lsSet('cfg:hahu_quota', String(hahuQuota));
+    lsSet('cfg:custom_leave_1_name', customLeave1Name);
+    lsSet('cfg:custom_leave_1_quota', String(customLeave1Quota));
+    lsSet('cfg:custom_leave_2_name', customLeave2Name);
+    lsSet('cfg:custom_leave_2_quota', String(customLeave2Quota));
+  }
+
+  function applyPresetById(id) {
+    const p = PRESETS.find(x => x.id === id);
+    if (!p) return;
+    presetId = p.id;
+    if (p.id !== 'custom') {
+      // 계열사/교대 프리셋을 고르면 그 사업장 기본값으로 맞춘 뒤 개인이 다시 조정할 수 있게 함
+      pattern = p.pattern;
+      teamCount = p.teams;
+      shiftHrs = p.shiftHrs;
+      breakHrs = p.breakHrs;
+      dayUnitHrs = p.dayUnitHrs;
+      capMode = p.capMode;
+      fixedCap = p.fixedCap;
+      vacQuota = p.vacQuota;
+      hahuQuota = p.hahuQuota;
+      blockConsec = !!p.blockConsec;
+      holidayPause = !!p.holidayPause;
+      companyHolidays = !!p.companyHolidays;
+      fiscalMode = p.fiscal;
+      payCycle = p.payCycle;
+      if (p.hours) hoursKey = p.hours;
+      myTeam = mod(myTeam, teamCount);
+      teamPhase = p.phase ? p.phase.slice(0, teamCount) : genericPhase(teamCount, parsePatternStr(pattern).length);
+      if (p.anchor) {
+        anchorDate = p.anchor.date;
+        anchorIdx = p.anchor.idx;
+        anchorTeam = mod(p.anchor.team, teamCount);
+      } else {
+        anchorTeam = myTeam;
+        anchorIdx = 0;
+      }
+      if (teamPhase.length < teamCount) teamPhase = genericPhase(teamCount, parsePatternStr(pattern).length);
+      anchorIdx = mod(anchorIdx, parsePatternStr(pattern).length);
+    }
+    persistConfig();
+    renderAll();
+  }
+
+  // ---------- Render: Hero ----------
+  function renderHero() {
+    const s = getShift(today, myTeam);
+    const ov = getOverride(todayKey);
+    const L = getCycle().length;
+    const net = netShiftHrs();
+    const pName = presetId === 'custom' ? '직접 입력' : (getPreset(presetId).name || '');
+    els.patternSubtitle.textContent = pName + ' · ' + teamCount + '조 · ' + pattern + ' (' + L + '일 주기) · 실' + fmtHrs(net) + 'h · 주' + (capMode === 'dynamic' ? '52/60' : fixedCap) + 'h';
+    els.todayLabel.textContent = (today.getMonth() + 1) + '월 ' + today.getDate() + '일 (' + DOW_KR[today.getDay()] + ') · ' + teamName(myTeam);
+
+    els.heroShift.textContent = ov ? ovHeroLabel(ov) + ' (' + s.short + ')' : s.full;
+    els.heroShift.style.color = 'var(--' + (ov ? ovClass(ov) : s.type) + '-fg)';
+
+    if (usesClockRange()) {
+      const h = HOURS_MAP[hoursKey];
+      els.heroTime.textContent = s.type === 'day' ? h.day : s.type === 'night' ? h.night : '출근 없음';
+    } else {
+      els.heroTime.textContent = s.label;
+    }
+
+    const tShift = getShift(addDays(today, 1), myTeam);
+    let nextOffDays = null;
+    let nextWorkDays = null;
+    for (let i = 1; i <= 10; i++) {
+      const ds = getShift(addDays(today, i), myTeam);
+      if (nextOffDays === null && ds.type === 'off') nextOffDays = i;
+      if (nextWorkDays === null && ds.type !== 'off') nextWorkDays = i;
+    }
+    const chips = ['<span class="meta-chip">내일 <b>' + tShift.full + '</b></span>'];
+    if (s.type !== 'off' && nextOffDays !== null) {
+      chips.push('<span class="meta-chip">다음 휴무 <b>' + (nextOffDays === 1 ? '내일' : nextOffDays + '일 뒤') + '</b></span>');
+    } else if (s.type === 'off' && nextWorkDays !== null) {
+      chips.push('<span class="meta-chip">다음 출근 <b>' + (nextWorkDays === 1 ? '내일' : nextWorkDays + '일 뒤') + '</b></span>');
+    }
+    const memo = getMemo(todayKey);
+    if (memo) chips.push('<span class="meta-chip">메모 <b>' + escapeHtml(memo.replace(/\n/g, ' / ')) + '</b></span>');
+    els.heroMeta.innerHTML = chips.join('');
+
+    els.teamSeg.innerHTML = TEAM_LETTERS.slice(0, teamCount).map((name, i) =>
+      '<button type="button" class="team-btn' + (myTeam === i ? ' active' : '') + '" data-team="' + i + '">' + teamName(i) + '</button>'
+    ).join('');
+    els.teamSeg.querySelectorAll('.team-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        myTeam = Number(btn.dataset.team);
+        persistConfig();
+        renderAll();
+      });
+    });
+
+    els.todayAllTeams.innerHTML = TEAM_LETTERS.slice(0, teamCount).map((name, i) => {
+      const ts = getShift(today, i);
+      return '<span class="team-chip ' + ts.type + (i === myTeam ? ' mine' : '') + '">' + teamName(i) + ' <b>' + ts.short + '</b></span>';
+    }).join('');
+  }
+
+  // ---------- Render: Settings ----------
+  function renderSettings() {
+    els.anchorCard.classList.toggle('hidden', !settingsOpen);
+    els.toggleSettingsBtn.classList.toggle('active', settingsOpen);
+
+    let lastGroup = null;
+    els.presetRow.innerHTML = PRESETS.map(p => {
+      let head = '';
+      if (p.group && p.group !== lastGroup) {
+        lastGroup = p.group;
+        head = '<div style="grid-column:1/-1;font-size:11.5px;font-weight:800;color:#4B5563;margin:4px 2px 0;">' + p.group + '</div>';
+      }
+      return head +
+        '<button type="button" class="preset-btn' + (presetId === p.id ? ' active' : '') + (p.id === 'custom' ? ' wide' : '') + '" data-preset="' + p.id + '">' +
+          p.name + '<small>' + p.desc + '</small>' +
+        '</button>';
+    }).join('');
+    els.presetRow.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPresetById(btn.dataset.preset));
+    });
+
+    els.customPatternInput.value = pattern;
+    els.teamCountSelect.value = String(teamCount);
+    els.anchorDateInput.value = anchorDate;
+    els.hoursSelect.value = hoursKey;
+    els.shiftHrsSelect.value = String(shiftHrs);
+    els.breakHrsSelect.value = String(breakHrs);
+    els.capModeSelect.value = capMode;
+    els.fixedCapInput.value = String(fixedCap);
+    els.fixedCapInput.disabled = capMode === 'dynamic';
+    els.fixedCapInput.style.opacity = capMode === 'dynamic' ? '.45' : '1';
+    els.payCycleSelect.value = payCycle;
+    els.fiscalModeSelect.value = fiscalMode;
+    els.dayUnitSelect.value = String(dayUnitHrs);
+    els.vacQuotaInput.value = fmtCount(vacQuota);
+    els.hahuQuotaInput.value = fmtCount(hahuQuota);
+    els.blockConsecChk.checked = blockConsec;
+    els.holidayPauseChk.checked = holidayPause;
+    els.companyHolidaysChk.checked = companyHolidays;
+    els.hoursField.classList.toggle('hidden', !usesClockRange());
+
+    // 내 휴가·연차 설정 — 추가 휴가(선택)는 쓰지 않으면 접혀 있게
+    els.customLeaveToggle.checked = customFieldsOpen;
+    els.customLeaveFields.classList.toggle('hidden', !customFieldsOpen);
+    els.customLeave1Name.value = customLeave1Name;
+    els.customLeave1Quota.value = customLeave1Quota ? fmtCount(customLeave1Quota) : '';
+    els.customLeave2Name.value = customLeave2Name;
+    els.customLeave2Quota.value = customLeave2Quota ? fmtCount(customLeave2Quota) : '';
+
+    const cyc = getCycle();
+    const S = nominalShiftHrs();
+    els.cyclePicker.innerHTML = cyc.map(c =>
+      '<button type="button" class="cycle-btn ' + c.type + (anchorIdx === c.idx ? ' selected' : '') + '" data-idx="' + c.idx + '">' +
+        '<span>' + c.short + c.ordinal + '</span><small>' + (c.type === 'off' ? c.label : c.label + ' ' + S + 'h') + '</small>' +
+      '</button>'
+    ).join('');
+    els.cyclePicker.querySelectorAll('.cycle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        anchorIdx = Number(btn.dataset.idx);
+        anchorTeam = mod(myTeam, teamCount);
+        persistConfig();
+        renderAll();
+      });
+    });
+  }
+
+  // ---------- Render: Monthly Stats + 52h calculator ----------
+  function renderStats() {
+    const cyc = getCycle();
+    const hasEve = cyc.some(c => c.ch === '오');
+    const hasNight = cyc.some(c => c.ch === '야');
+    const period = getPeriod();
+    const periodStart = period.start;
+    const periodEnd = period.end;
+    const periodDays = diffDays(periodEnd, periodStart) + 1;
+    const fmtMD = dt => (dt.getMonth() + 1) + '/' + dt.getDate();
+    const net = netShiftHrs();
+
+    let dayCnt = 0, eveCnt = 0, nightCnt = 0, offCnt = 0, extraHrs = 0, vacUnits = 0, outingHrsTotal = 0, totalHrs = 0;
+    function countBase(s) {
+      if (s.type === 'day') dayCnt++;
+      else if (s.type === 'eve') eveCnt++;
+      else if (s.type === 'night') nightCnt++;
+      else offCnt++;
+    }
+    for (let dt = new Date(periodStart); dt <= periodEnd; dt.setDate(dt.getDate() + 1)) {
+      const k = toKey(dt);
+      const s = getShift(dt, myTeam);
+      const ov = getOverride(k);
+      outingHrsTotal += getOuting(k);
+      totalHrs += dayWorkedHrs(dt);
+      if (ov === '연차') { vacUnits += 1.5; offCnt++; continue; }
+      if (ov === '연차8') { vacUnits += 1; countBase(s); continue; }
+      if (ov === '반차') { vacUnits += 0.5; countBase(s); continue; }
+      if (ov === '공휴' || ov === '경조' || ov === '특별' || ov === '하휴12' || ov === '대휴' || ov === 'CUSTOM1' || ov === 'CUSTOM2') { offCnt++; continue; }
+      if (ov === '하휴' || ov === '하휴4') { countBase(s); continue; }
+      if (ov === '특근' || ov === '야특' || ov === '대근' || ov === '야대') {
+        extraHrs += getOtHrs(k);
+        if (ov === '야특' || ov === '야대') nightCnt++; else dayCnt++;
+        continue;
+      }
+      if (ov === '교육') { extraHrs += getEduHrs(k); dayCnt++; continue; }
+      countBase(s);
+    }
+    totalHrs = Math.round(totalHrs * 100) / 100;
+    const nightBonusHrs = nightCnt * HOURS_MAP[hoursKey].nightHrs;
+    const suffix = outingHrsTotal ? ' (-외' + fmtHrs(outingHrsTotal) + 'h)' : extraHrs ? ' (+특' + fmtHrs(extraHrs) + 'h)' : (breakHrs > 0 ? ' (휴게제외)' : '');
+    const tile = (num, lbl) => '<div class="stat-tile"><div class="stat-num">' + num + '</div><div class="stat-lbl">' + lbl + '</div></div>';
+    let tiles = tile(dayCnt + '<span>일</span>', '주간');
+    if (hasEve) {
+      tiles += tile(eveCnt + '<span>일</span>', '오후');
+      tiles += tile(nightCnt + '<span>일</span>', '야간 (' + nightBonusHrs + 'h)');
+    } else if (hasNight) {
+      tiles += tile(nightCnt + '<span>일</span>', '야간 (' + nightBonusHrs + 'h)');
+      tiles += tile(offCnt + '<span>일</span>', '휴무' + (vacUnits ? ' (연차 ' + fmtCount(vacUnits) + ')' : ''));
+    } else {
+      tiles += tile(offCnt + '<span>일</span>', '휴무' + (vacUnits ? ' (연차 ' + fmtCount(vacUnits) + ')' : ''));
+    }
+    tiles += tile(fmtHrs(totalHrs) + '<span>h</span>', '실근무' + suffix);
+    els.statsGrid.innerHTML = tiles;
+
+    // 월 법정 기준(174h) / 초과·여유
+    const monthlyStd = 174;
+    const monthDiff = Math.round((totalHrs - monthlyStd) * 100) / 100;
+    const monthDiffText = monthDiff > 0 ? '+' + fmtHrs(monthDiff) + 'h 초과' : monthDiff < 0 ? fmtHrs(Math.abs(monthDiff)) + 'h 여유' : '딱 맞음';
+    const monthDiffCls = monthDiff > 52 ? 'over' : monthDiff > 0 ? 'warn' : 'ok';
+
+    // 정산 기간 기준 주 52시간 환산 체크 (정산 일수 / 7주 × 52h)
+    const monthWeeks = periodDays / 7;
+    const monthAvgPerWeek = totalHrs / monthWeeks;
+    const baseCap = capMode === 'dynamic' ? 52 : fixedCap;
+    const monthMax52 = Math.floor(monthWeeks * baseCap);
+    const monthRemain52 = Math.round((monthMax52 - totalHrs) * 100) / 100;
+    const monthOver = Math.round((totalHrs - monthMax52) * 100) / 100;
+    const month52Cls = monthOver > 0 ? 'over' : monthAvgPerWeek > 40 ? 'warn' : 'ok';
+
+    // 선택한 날짜가 속한 월~일 주간 합산 + 연속근무 제한 반영 특근 가능 여부
+    const wk = getWeekInfo(selectedKey);
+
+    // 정산 기간 내 주별 한도(3일주 52h / 4일주 60h) + 회사 방침 외출 필요 주
+    const startMon = addDays(periodStart, periodStart.getDay() === 0 ? -6 : 1 - periodStart.getDay());
+    let overWeeks = 0;
+    const overWeekDetails = [];
+    for (let w = new Date(startMon); w <= periodEnd; w.setDate(w.getDate() + 7)) {
+      let sum = 0, wBase = 0, wExtra = 0, wOut = 0;
+      for (let i = 0; i < 7; i++) {
+        const wd = new Date(w.getFullYear(), w.getMonth(), w.getDate() + i);
+        const wk = toKey(wd);
+        const wov = getOverride(wk);
+        const bs = getShift(wd, myTeam);
+        if (bs.type === 'day' || bs.type === 'night' || bs.type === 'eve') wBase++;
+        if (wov === '특근' || wov === '야특' || wov === '대근' || wov === '야대') wExtra++;
+        wOut += getOuting(wk);
+        sum += dayWorkedHrs(wd);
+      }
+      sum = Math.round(sum * 100) / 100;
+      const wLim = weekLimitFor(wBase);
+      const wUseRule = presetUsesDynamicRule();
+      const wRule = (wUseRule && wBase === 3 && wExtra >= 2) ? 4.5
+        : (wUseRule && wBase === 4 && wExtra >= 2) ? 3
+        : null;
+      const wNeedOut = wRule !== null
+        ? Math.max(0, Math.round((wRule - wOut) * 100) / 100)
+        : Math.max(0, Math.round((sum - wLim) * 100) / 100);
+      if (wNeedOut > 0) {
+        overWeeks++;
+        overWeekDetails.push(fmtMD(w) + '주(' + fmtHrs(sum) + '/' + wLim + 'h → 외출 ' + fmtHrs(wNeedOut) + 'h 필요)');
+      }
+    }
+
+    els.workCapPanel.innerHTML =
+      '<div class="cap-row">' +
+        '<span>월 <strong>174h</strong> <span style="opacity:.7">(' + fmtMD(periodStart) + '~' + fmtMD(periodEnd) + ' · 실' + fmtHrs(net) + 'h)</span></span>' +
+        '<strong class="' + monthDiffCls + '">' + monthDiffText + '</strong>' +
+      '</div>' +
+      '<div class="cap-row">' +
+        '<span>주' + (capMode === 'dynamic' ? '52/60' : fixedCap) + 'h <span style="opacity:.7">(평균 ' + monthAvgPerWeek.toFixed(1) + 'h)</span></span>' +
+        '<strong class="' + month52Cls + '">' + fmtHrs(totalHrs) + '/' + monthMax52 + 'h · ' + (monthOver > 0 ? '외출 ' + fmtHrs(monthOver) + 'h' : '여유 ' + fmtHrs(monthRemain52) + 'h') + '</strong>' +
+      '</div>' +
+      '<div class="cap-row">' +
+        '<span>선택 주 <span style="opacity:.7">(' + fmtMD(wk.monDt) + '~' + fmtMD(wk.sunDt) + ' · ' + wk.baseWorkDays + '일주)</span></span>' +
+        '<strong class="' + wk.weekCls + '">' + fmtHrs(wk.weekHrs) + ' / ' + wk.weekLimit + 'h</strong>' +
+      '</div>' +
+      '<div class="cap-bar"><div class="cap-fill ' + (wk.weekCls === 'ok' ? '' : wk.weekCls) + '" style="width:' + wk.weekPct + '%"></div></div>' +
+      '<div class="cap-sub">' +
+        '<span>' + wk.weekStatus + '</span>' +
+        '<span>월~일</span>' +
+      '</div>' +
+      (monthOver > 0 ? '<div class="cap-alert">⚠️ 월 한도(' + monthMax52 + 'h) 초과 · 외출 ' + fmtHrs(monthOver) + 'h 필요</div>' : '') +
+      (wk.weekOver > 0 ? '<div class="cap-alert">⚠️ 선택 주(' + fmtMD(wk.monDt) + '~' + fmtMD(wk.sunDt) + ') +' + fmtHrs(wk.weekOver) + 'h · 외출 ' + fmtHrs(wk.weekOver) + 'h 필요</div>' : '') +
+      (overWeeks > 0 ? '<div class="cap-alert">⚠️ 초과 주 ' + overWeeks + '개: ' + overWeekDetails.join(' · ') + '</div>' : '');
+  }
+
+  // ---------- Render: Calendar ----------
+  function renderCalendar() {
+    els.monthLabel.textContent = viewYear + '년 ' + (viewMonth + 1) + '월';
+    const first = new Date(viewYear, viewMonth, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+    els.daysGrid.innerHTML = '';
+    for (let i = 0; i < totalCells; i++) {
+      const dt = new Date(viewYear, viewMonth, i - startDow + 1);
+      const k = toKey(dt);
+      const isOther = dt.getMonth() !== viewMonth;
+      const dow = dt.getDay();
+      const hol = holDisplay(k);
+      const s = getShift(dt, myTeam);
+      const ov = getOverride(k);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'day-cell' + (isOther ? ' other' : '') + (k === todayKey ? ' today' : '') + (k === selectedKey ? ' selected' : '');
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'day-num' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (hol ? ' hol' : '');
+      numSpan.textContent = dt.getDate();
+      cell.appendChild(numSpan);
+
+      const isSubOv = (ov === '교육' || ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특' || ov === '대휴');
+      if (isSubOv && s.type === 'off') {
+        // 휴무일에 근무(대근/특근/교육 등) 설정 시 '휴' 배지를 빼고 해당 근무 배지만 깔끔하게 표시
+        const subCls = ovClass(ov);
+        const tag = document.createElement('span');
+        tag.className = 'shift-tag ' + subCls;
+        if (ov === '교육') {
+          const eh = getEduHrs(k);
+          tag.textContent = eh > 0 ? '교육 ' + eh + 'h' : '교육';
+        } else {
+          tag.textContent = ovShortLabel(ov) + ((ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특') ? getOtSubLbl(k) : '');
+        }
+        cell.appendChild(tag);
+      } else {
+        const tag = document.createElement('span');
+        if (ov && !isSubOv) {
+          tag.className = 'shift-tag ' + ovClass(ov);
+          tag.textContent = ovShortLabel(ov);
+        } else {
+          tag.className = 'shift-tag ' + s.type;
+          tag.textContent = s.short;
+        }
+        cell.appendChild(tag);
+
+        if (isSubOv) {
+          const sub = document.createElement('span');
+          sub.className = 'outing-badge';
+          const subCls = ovClass(ov);
+          sub.style.background = 'var(--' + subCls + '-bg)';
+          sub.style.color = 'var(--' + subCls + '-fg)';
+          if (ov === '교육') {
+            const eh = getEduHrs(k);
+            sub.textContent = eh > 0 ? '교육 ' + eh + 'h' : '교육';
+          } else {
+            sub.textContent = ovShortLabel(ov) + ((ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특') ? getOtSubLbl(k) : '');
+          }
+          cell.appendChild(sub);
+        }
+      }
+
+      if (hol) {
+        const hs = document.createElement('span');
+        hs.className = 'hol-name';
+        hs.textContent = hol;
+        cell.appendChild(hs);
+      }
+
+      const outingHrs = getOuting(k);
+      if (ov !== '교육' && outingHrs > 0) {
+        const ob = document.createElement('span');
+        ob.className = 'outing-badge';
+        ob.textContent = '외' + outingHrs;
+        cell.appendChild(ob);
+      }
+
+      const memo = getMemo(k);
+      if (memo) {
+        memo.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 3).forEach(line => {
+          const mc = document.createElement('span');
+          mc.className = 'memo-chip';
+          mc.textContent = line.slice(0, 6);
+          mc.title = line;
+          cell.appendChild(mc);
+        });
+      }
+
+      cell.addEventListener('click', () => {
+        const alreadySelected = (selectedKey === k);
+        selectedKey = k;
+        if (isOther) {
+          viewYear = dt.getFullYear();
+          viewMonth = dt.getMonth();
+        }
+        renderAll();
+        // 한 번 누르면 날짜 선택(아래 52h/60h 계산만 갱신), 같은 날짜를 한 번 더(두 번) 누르면 편집 팝업 열기
+        if (alreadySelected) openDetailModal();
+      });
+      els.daysGrid.appendChild(cell);
+    }
+  }
+
+  function renderCompare() {
+    els.monthLabel.textContent = viewYear + '년 ' + (viewMonth + 1) + '월';
+    const dim = new Date(viewYear, viewMonth + 1, 0).getDate();
+    let html = '<thead><tr><th style="text-align:left">날짜</th>';
+    for (let i = 0; i < teamCount; i++) { const n = teamName(i); html += '<th>' + (i === myTeam ? n + '★' : n) + '</th>'; }
+    html += '</tr></thead><tbody>';
+    for (let d = 1; d <= dim; d++) {
+      const dt = new Date(viewYear, viewMonth, d);
+      const k = toKey(dt);
+      const dow = dt.getDay();
+      const hol = holDisplay(k);
+      const c = dow === 0 || hol ? 'color:var(--sun)' : dow === 6 ? 'color:var(--sat)' : '';
+      html += '<tr class="' + (k === todayKey ? 'is-today' : '') + '"><td class="date-col" style="' + c + '">' + d + '(' + DOW_KR[dow] + ')' + (hol ? ' ' + hol : '') + '</td>';
+      for (let t = 0; t < teamCount; t++) {
+        const s = getShift(dt, t);
+        html += '<td><span class="mini-pill ' + s.type + (t === myTeam ? ' mine' : '') + '">' + s.short + '</span></td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+    els.compareTable.innerHTML = html;
+  }
+
+  // ---------- Render: Day Detail ----------
+  function leaveSubOptions(group) {
+    const isVac = group === 'vac';
+    const opts = isVac
+      ? [{ ov: '반차', lbl: '4h', sub: '0.5개' }, { ov: '연차8', lbl: '8h', sub: '1개' }]
+      : [{ ov: '하휴4', lbl: '4h', sub: '0.5개' }, { ov: '하휴', lbl: '8h', sub: '1개' }];
+    if (dayUnitHrs === 12) opts.push(isVac ? { ov: '연차', lbl: '12h', sub: '1.5개' } : { ov: '하휴12', lbl: '12h', sub: '1.5개' });
+    return opts;
+  }
+
+  function renderDetail() {
+    const dt = parseKey(selectedKey);
+    const s = getShift(dt, myTeam);
+    const ov = getOverride(selectedKey);
+    const hol = holDisplay(selectedKey);
+    els.detailDate.textContent = (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DOW_KR[dt.getDay()] + ')' +
+      (hol ? ' · ' + (hol === '노동절' ? '노동절 (당일만 사용 가능)' : hol) : '');
+
+    const prevDt = addDays(dt, -1);
+    const nextDt = addDays(dt, 1);
+    const blockDayOT = blockConsec && isNightWorked(prevDt);
+    const blockNightOT = blockConsec && isDayWorked(nextDt);
+    const isOffDay = s.type === 'off';
+    const leaveKeys = ['반차', '연차8', '연차', '하휴4', '하휴', '하휴12', '공휴', '경조', '특별', '대휴', 'CUSTOM1', 'CUSTOM2'];
+    const otKeys = ['대근', '특근', '야대', '야특'];
+    let blockNote = '';
+    if (isOffDay && blockDayOT) blockNote += ' · 어제 야간→주간 불가';
+    if (isOffDay && blockNightOT) blockNote += ' · 내일 주간→야간 불가';
+
+    let timeNote = '';
+    if (usesClockRange()) {
+      const h = HOURS_MAP[hoursKey];
+      if (s.type === 'day') timeNote = ' (' + h.day + ')';
+      else if (s.type === 'night') timeNote = ' (' + h.night + ')';
+    }
+    els.detailBase.textContent = teamName(myTeam) + ' 기본: ' + s.full + timeNote + blockNote;
+    const outHrs = getOuting(selectedKey);
+    const memoTxt = getMemo(selectedKey);
+    els.clearOvBtn.classList.toggle('hidden', !ov);
+
+    // 연차 / 하휴 그룹 버튼 — 4h·8h·12h 서브 선택은 #leaveSubPicker
+    const vacBtn = els.vacGroupBtn;
+    const hahuBtn = els.hahuGroupBtn;
+    const isVacOv = (ov === '반차' || ov === '연차8' || ov === '연차');
+    const isHahuOv = (ov === '하휴4' || ov === '하휴' || ov === '하휴12');
+    if (vacBtn) {
+      vacBtn.style.display = (isOffDay && !isVacOv) ? 'none' : '';
+      vacBtn.classList.toggle('active', isVacOv);
+      vacBtn.innerHTML = isVacOv ? '연차<br><small style="font-weight:700;opacity:.9;">' + (ov === '반차' ? '4h' : ov === '연차8' ? '8h' : '12h') + '</small>' : '연차';
+    }
+    if (hahuBtn) {
+      const hideHahu = hahuQuota <= 0 && !isHahuOv;
+      hahuBtn.style.display = (hideHahu || (isOffDay && !isHahuOv)) ? 'none' : '';
+      hahuBtn.classList.toggle('active', isHahuOv);
+      hahuBtn.innerHTML = isHahuOv ? '하휴<br><small style="font-weight:700;opacity:.9;">' + (ov === '하휴4' ? '4h' : ov === '하휴' ? '8h' : '12h') + '</small>' : '하휴';
+    }
+    if (els.leaveSubPicker && isOffDay) els.leaveSubPicker.classList.add('hidden');
+
+    els.ovGrid.querySelectorAll('.ov-btn[data-ov]').forEach(btn => {
+      const k = btn.dataset.ov;
+      if (k === 'CUSTOM1' || k === 'CUSTOM2') return;
+      const hideOnOff = isOffDay && leaveKeys.includes(k) && ov !== k;
+      const hideOnWork = !isOffDay && otKeys.includes(k) && ov !== k;
+      btn.style.display = (hideOnOff || hideOnWork) ? 'none' : '';
+      btn.classList.toggle('active', k === ov || (k === '대근' && ov === '특근') || (k === '야대' && ov === '야특'));
+      const isBlocked = (blockDayOT && (k === '특근' || k === '대근') && ov !== k) ||
+                        (blockNightOT && (k === '야특' || k === '야대') && ov !== k);
+      btn.disabled = isBlocked;
+      btn.style.opacity = isBlocked ? '0.35' : '';
+      btn.style.textDecoration = isBlocked ? 'line-through' : '';
+    });
+
+    // 추가 휴가 버튼 (설정한 경우에만 표시)
+    [1, 2].forEach(n => {
+      const btn = n === 1 ? els.customLeaveBtn1 : els.customLeaveBtn2;
+      if (!btn) return;
+      const def = customLeaveDef(n);
+      const active = ov === def.key;
+      if (!def.active) { btn.style.display = 'none'; return; }
+      btn.style.display = (isOffDay && !active) ? 'none' : '';
+      btn.classList.toggle('active', active);
+      btn.textContent = def.short;
+      btn.title = def.name + ' (' + fmtCount(def.quota) + '일)';
+    });
+
+    const isFullLeave = ['연차', '하휴12', '공휴', '경조', '특별', '대휴', 'CUSTOM1', 'CUSTOM2'].includes(ov);
+    const isOT = ov === '대근' || ov === '특근' || ov === '야대' || ov === '야특';
+    const hideOutingBtn = isOffDay && !isOT && outHrs === 0;
+    const outingToggleBtn = els.ovGrid.querySelector('#outingToggleBtn');
+    if (outingToggleBtn) {
+      outingToggleBtn.style.display = hideOutingBtn ? 'none' : '';
+      outingToggleBtn.classList.toggle('active', outingPanelOpen || outHrs > 0);
+      outingToggleBtn.disabled = isFullLeave;
+      outingToggleBtn.style.opacity = isFullLeave ? '0.35' : '';
+    }
+    const showOutingRow = (ov === '교육') || (!isFullLeave && !hideOutingBtn && (outingPanelOpen || outHrs > 0));
+    if (els.detailCard) {
+      const outRowEl = els.detailCard.querySelector('.outing-row');
+      if (outRowEl) outRowEl.style.display = showOutingRow ? 'flex' : 'none';
+    }
+    if (ov === '교육') {
+      const defEdu = defaultEduHrs(selectedKey);
+      const eHrs = getEduHrs(selectedKey);
+      els.outingRowTitle.textContent = '교육 시간 (근무시간 반영)';
+      els.outingRowSub.textContent = defEdu > 0
+        ? '입력한 교육 시간이 주 ' + (capMode === 'dynamic' ? '52h·60h' : fixedCap + 'h') + ' 계산에 반영돼요 (근무일 기본 ' + fmtHrs(defEdu) + 'h)'
+        : '휴무일 기본 0h · 교육 있으면 + 눌러 시간 입력해 주세요';
+      els.outingVal.textContent = eHrs + 'h';
+      els.outingVal.classList.toggle('has', eHrs !== defEdu);
+      els.outingDelBtn.style.display = eHrs !== defEdu ? 'inline-flex' : 'none';
+    } else {
+      els.outingRowTitle.textContent = '외출 (근무시간 차감)';
+      els.outingRowSub.textContent = '연차·하휴·공휴 차감 없음 · 주간 한도 계산에만 반영';
+      els.outingVal.textContent = outHrs + 'h';
+      els.outingVal.classList.toggle('has', outHrs > 0);
+      els.outingDelBtn.style.display = outHrs > 0 ? 'inline-flex' : 'none';
+    }
+    const lines = getMemoLines(selectedKey);
+    els.memoInput.value = lines[0];
+    if (els.memoInput2) els.memoInput2.value = lines[1];
+    if (els.memoInput3) els.memoInput3.value = lines[2];
+  }
+
+  // ---------- Render: Annual ----------
+  function annualPeriod() {
+    const sel = parseKey(selectedKey);
+    const selInView = sel.getFullYear() === viewYear && sel.getMonth() === viewMonth;
+    const base = selInView ? sel : new Date(viewYear, viewMonth, 1);
+    if (fiscalMode === '26') {
+      const fy = (base.getMonth() === 11 && base.getDate() >= 26) ? base.getFullYear() + 1 : base.getFullYear();
+      return { start: new Date(fy - 1, 11, 26), end: new Date(fy, 11, 25), label: (fy - 1) + '.12.26 ~ ' + fy + '.12.25 누적' };
+    }
+    const y = base.getFullYear();
+    return { start: new Date(y, 0, 1), end: new Date(y, 11, 31), label: y + '년 누적 (1/1 ~ 12/31)' };
+  }
+
+  function renderAnnualStats() {
+    const per = annualPeriod();
+    const startDt = per.start;
+    const endDt = per.end;
+    let yeoncha12 = 0, yeoncha8 = 0, bancha = 0, hahu4 = 0, hahu8 = 0, hahu12 = 0, gonghu = 0, gyeongjo = 0, special = 0, daehu = 0, teukDay = 0, teukNight = 0, daegeun = 0, edu = 0, outingHrsYear = 0;
+    let custom1Used = 0, custom2Used = 0;
+    let gonghuQuota = 0;
+    const logs = { yeoncha: [], hahu: [], gonghu: [], gyeongjo: [], special: [], extra: [], overtime: [], outing: [], custom1: [], custom2: [] };
+    const gonghuEntitlements = [];
+    const isHyundaiGonghu = presetId === 'hyundai'; // 현대제철은 설날·추석이 별도 명절 휴무라 공휴 지급 개수에서 제외
+    for (let cur = new Date(startDt); cur <= endDt; cur.setDate(cur.getDate() + 1)) {
+      const k = toKey(cur);
+      const dow = DOW_KR[cur.getDay()];
+      const dispDate = cur.getFullYear() + '.' + pad(cur.getMonth() + 1) + '.' + pad(cur.getDate()) + ' (' + dow + ')';
+      const h = HOLIDAYS[k];
+      if (h && !h.includes('연휴') && !h.includes('대체') && h !== '금속창립' && h !== '회사창립' && !(isHyundaiGonghu && (h === '설날' || h === '추석'))) {
+        gonghuQuota++;
+        const lbl = h === '노동절' ? '노동절 (당일만 사용 가능)' : h;
+        gonghuEntitlements.push({ label: lbl, date: dispDate, k });
+      }
+      if (companyHolidays && EXTRA_ANNIVERSARIES[k]) {
+        gonghuQuota++;
+        gonghuEntitlements.push({ label: EXTRA_ANNIVERSARIES[k] === '금속창립' ? '금속노조 창립기념일' : '현대제철 창립기념일', date: dispDate, k });
+      }
+      const ov = getOverride(k);
+      const outH = getOuting(k);
+      const memo = getMemo(k);
+      if (outH > 0) {
+        outingHrsYear += outH;
+        logs.outing.push({ k, date: dispDate, lbl: '외출 (-' + outH + 'h)', memo });
+      }
+      if (!ov) continue;
+      if (ov === '연차') { yeoncha12++; logs.yeoncha.push({ k, date: dispDate, lbl: '연12 (12h · 1.5개)', memo }); }
+      else if (ov === '연차8') { yeoncha8++; logs.yeoncha.push({ k, date: dispDate, lbl: '연8 (8h · 1개)', memo }); }
+      else if (ov === '반차') { bancha++; logs.yeoncha.push({ k, date: dispDate, lbl: '연반 (4h · 0.5개)', memo }); }
+      else if (ov === '하휴4') { hahu4++; logs.hahu.push({ k, date: dispDate, lbl: '하반 (4h · 0.5개)', memo }); }
+      else if (ov === '하휴') { hahu8++; logs.hahu.push({ k, date: dispDate, lbl: '하8 (8h · 1개)', memo }); }
+      else if (ov === '하휴12') { hahu12++; logs.hahu.push({ k, date: dispDate, lbl: '하12 (12h · 1.5개)', memo }); }
+      else if (ov === '공휴') { gonghu++; logs.gonghu.push({ k, date: dispDate, lbl: '공휴 (1개)', memo }); }
+      else if (ov === '경조') { gyeongjo++; logs.gyeongjo.push({ k, date: dispDate, lbl: '경조휴가', memo }); }
+      else if (ov === '특별') { special++; logs.special.push({ k, date: dispDate, lbl: '특별휴가', memo }); }
+      else if (ov === '대휴') { daehu++; logs.extra.push({ k, date: dispDate, lbl: '대휴', memo }); }
+      else if (ov === '특근') { teukDay++; logs.overtime.push({ k, date: dispDate, lbl: '주간 특근 (+12h)', memo }); }
+      else if (ov === '야특') { teukNight++; logs.overtime.push({ k, date: dispDate, lbl: '야간 특근 (+12h)', memo }); }
+      else if (ov === '대근') { daegeun++; logs.overtime.push({ k, date: dispDate, lbl: '주간 대근 (+12h)', memo }); }
+      else if (ov === '야대') { daegeun++; logs.overtime.push({ k, date: dispDate, lbl: '야간 대근 (+12h)', memo }); }
+      else if (ov === '교육') { edu++; logs.extra.push({ k, date: dispDate, lbl: '교육', memo }); }
+      else if (ov === 'CUSTOM1') { custom1Used++; logs.custom1.push({ k, date: dispDate, lbl: customLeaveDef(1).name || '추가 휴가 1', memo }); }
+      else if (ov === 'CUSTOM2') { custom2Used++; logs.custom2.push({ k, date: dispDate, lbl: customLeaveDef(2).name || '추가 휴가 2', memo }); }
+    }
+    gonghuEntitlements.sort((a, b) => (a.k || '9999').localeCompare(b.k || '9999'));
+    const yeonchaUnits = bancha * 0.5 + yeoncha8 * 1 + yeoncha12 * 1.5;
+    const yeonchaHrs = bancha * 4 + yeoncha8 * 8 + yeoncha12 * 12;
+    const yeonchaLeft = vacQuota - yeonchaUnits;
+    const hahuActive = hahuQuota > 0;
+    const hahuUnits = hahu4 * 0.5 + hahu8 * 1 + hahu12 * 1.5;
+    const hahuHrs = hahu4 * 4 + hahu8 * 8 + hahu12 * 12;
+    const hahuLeft = hahuQuota - hahuUnits;
+    const gonghuLeft = gonghuQuota - gonghu;
+    const cDef1 = customLeaveDef(1);
+    const cDef2 = customLeaveDef(2);
+    if ((openUsageCategory === 'custom1' && !cDef1.active) || (openUsageCategory === 'custom2' && !cDef2.active) || (openUsageCategory === 'hahu' && !hahuActive)) openUsageCategory = '';
+    // 1년치 누적 사용량 — 상단 3칸(연차·하휴·공휴) 진행바+잔여 배지, 하단 2줄(교육·경조·특별휴가 / 대근·특근·외출)
+    const rangeTxt = startDt.getFullYear() + '.' + pad(startDt.getMonth() + 1) + '.' + pad(startDt.getDate()) + ' ~ ' + endDt.getFullYear() + '.' + pad(endDt.getMonth() + 1) + '.' + pad(endDt.getDate());
+    els.annualTitle.innerHTML = '1년치 누적 사용량<div style="font-size:12px;font-weight:600;color:#6B7280;margin-top:2px;">' + rangeTxt + '</div>';
+    els.annualTotalBadge.className = 'annual-badge is-left';
+    els.annualTotalBadge.style.display = 'none';
+    els.annualTotalBadge.textContent = '연차 ' + fmtCount(yeonchaLeft) + (hahuActive ? ' · 하휴 ' + fmtCount(hahuLeft) : '') + ' · 공휴 ' + gonghuLeft;
+
+    const quotaCards = [
+      { title: '연차', used: yeonchaUnits, quota: vacQuota, left: yeonchaLeft, sub: '사용 ' + yeonchaHrs + 'h', unit: '개', cat: 'yeoncha', bg: 'var(--vac-bg)', fg: 'var(--vac-fg)' }
+    ];
+    if (hahuActive) quotaCards.push({ title: '하휴', used: hahuUnits, quota: hahuQuota, left: hahuLeft, sub: '사용 ' + hahuHrs + 'h', unit: '개', cat: 'hahu', bg: 'var(--hahu-bg)', fg: 'var(--hahu-fg)' });
+    quotaCards.push({ title: '공휴', used: gonghu, quota: gonghuQuota, left: gonghuLeft, sub: '올해 ' + gonghuQuota + '개', unit: '개', cat: 'gonghu', bg: 'var(--gonghu-bg)', fg: 'var(--gonghu-fg)' });
+    if (cDef1.active) quotaCards.push({ title: cDef1.name, used: custom1Used, quota: cDef1.quota, left: cDef1.quota - custom1Used, sub: '사용 ' + fmtCount(custom1Used) + '일', unit: '일', cat: 'custom1', bg: 'var(--vac-bg)', fg: 'var(--vac-fg)' });
+    if (cDef2.active) quotaCards.push({ title: cDef2.name, used: custom2Used, quota: cDef2.quota, left: cDef2.quota - custom2Used, sub: '사용 ' + fmtCount(custom2Used) + '일', unit: '일', cat: 'custom2', bg: 'var(--vac-bg)', fg: 'var(--vac-fg)' });
+    const otherCards = [
+      { lbl: '교육', val: edu, unit: '회', cat: 'extra', bg: 'var(--edu-bg)', fg: 'var(--edu-fg)' },
+      { lbl: '경조', val: gyeongjo, unit: '일', cat: 'gyeongjo', bg: 'var(--gyeongjo-bg)', fg: 'var(--gyeongjo-fg)' },
+      { lbl: '특별휴가', val: special, unit: '일', cat: 'special', bg: 'var(--special-bg, #CCFBF1)', fg: 'var(--special-fg, #0F766E)' },
+      { lbl: '대근·특근', val: teukDay + teukNight + daegeun, unit: '회', cat: 'overtime', bg: 'var(--ot-day-bg)', fg: 'var(--ot-day-fg)' },
+      { lbl: '외출', val: String(outingHrsYear), unit: 'h', cat: 'outing', bg: 'var(--outing-bg)', fg: 'var(--outing-fg)' }
+    ];
+    const qCols = Math.min(quotaCards.length, 3);
+    const qHtml = '<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(' + qCols + ',1fr);gap:8px;margin-bottom:4px;">' +
+      quotaCards.map(q => {
+        const pct = q.quota > 0 ? Math.min(100, Math.round((q.used / q.quota) * 100)) : 0;
+        const openCls = openUsageCategory === q.cat ? ' is-open' : '';
+        return '<div class="annual-tile is-clickable' + openCls + '" data-cat="' + q.cat + '" style="background:' + q.bg + ' !important;color:' + q.fg + ' !important;border:1.5px solid ' + (openCls ? '#DC2626' : 'rgba(0,0,0,0.12)') + ' !important;padding:12px 9px;border-radius:14px;text-align:left;display:flex;flex-direction:column;gap:5px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">' +
+            '<span style="font-size:13.5px;font-weight:800;color:' + q.fg + ' !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(q.title) + '</span>' +
+            '<span style="font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.72);color:#111827;white-space:nowrap;">잔여 ' + fmtCount(q.left) + '</span>' +
+          '</div>' +
+          '<div style="font-size:20px;font-weight:900;letter-spacing:-0.02em;color:' + q.fg + ' !important;line-height:1.1;">' + fmtCount(q.used) + '<span style="font-size:13px;font-weight:700;opacity:.8;">/' + fmtCount(q.quota) + '</span></div>' +
+          '<div style="height:5px;border-radius:999px;background:rgba(0,0,0,0.12);overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;border-radius:999px;background:currentColor;opacity:.8;"></div>' +
+          '</div>' +
+          '<div style="font-size:11px;font-weight:700;color:' + q.fg + ' !important;opacity:.88;">' + q.sub + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    const oRow1 = '<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+      otherCards.slice(0, 3).map(o => {
+        const openCls = openUsageCategory === o.cat ? ' is-open' : '';
+        return '<div class="annual-tile is-clickable' + openCls + '" data-cat="' + o.cat + '" style="background:' + o.bg + ' !important;color:' + o.fg + ' !important;border:1.5px solid ' + (openCls ? '#DC2626' : 'rgba(0,0,0,0.12)') + ' !important;padding:10px 8px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:4px;">' +
+          '<span style="font-size:12.5px;font-weight:800;color:' + o.fg + ' !important;white-space:nowrap;">' + o.lbl + '</span>' +
+          '<span style="font-size:16px;font-weight:900;color:' + o.fg + ' !important;white-space:nowrap;">' + o.val + '<small style="font-size:11px;font-weight:700;margin-left:1px;">' + o.unit + '</small></span>' +
+        '</div>';
+      }).join('') + '</div>';
+    const oRow2 = '<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">' +
+      otherCards.slice(3).map(o => {
+        const openCls = openUsageCategory === o.cat ? ' is-open' : '';
+        return '<div class="annual-tile is-clickable' + openCls + '" data-cat="' + o.cat + '" style="background:' + o.bg + ' !important;color:' + o.fg + ' !important;border:1.5px solid ' + (openCls ? '#DC2626' : 'rgba(0,0,0,0.12)') + ' !important;padding:10px 12px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<span style="font-size:13px;font-weight:800;color:' + o.fg + ' !important;white-space:nowrap;">' + o.lbl + '</span>' +
+          '<span style="font-size:17px;font-weight:900;color:' + o.fg + ' !important;white-space:nowrap;">' + o.val + '<small style="font-size:11.5px;font-weight:700;margin-left:1px;">' + o.unit + '</small></span>' +
+        '</div>';
+      }).join('') + '</div>';
+    els.annualGrid.innerHTML = qHtml + oRow1 + oRow2;
+    els.annualGrid.querySelectorAll('.annual-tile.is-clickable').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const cat = tile.dataset.cat;
+        openUsageCategory = (openUsageCategory === cat) ? '' : cat;
+        renderAnnualStats();
+        syncBackdrop();
+      });
+    });
+
+    if (openUsageCategory && logs[openUsageCategory]) {
+      const titles = {
+        yeoncha: '연차 내역', hahu: '하휴 내역', gonghu: '공휴 내역', gyeongjo: '경조 내역', special: '특별휴가 내역', extra: '교육 · 대휴 내역',
+        overtime: '대근 · 특근 내역', outing: '외출 내역',
+        custom1: (cDef1.name || '추가 휴가 1') + ' 내역', custom2: (cDef2.name || '추가 휴가 2') + ' 내역'
+      };
+      const list = logs[openUsageCategory];
+      const isLeaveCat = openUsageCategory === 'yeoncha' || openUsageCategory === 'hahu' || openUsageCategory === 'gonghu' || openUsageCategory === 'gyeongjo' || openUsageCategory === 'special' || openUsageCategory === 'custom1' || openUsageCategory === 'custom2';
+      const fmtHrsAs12 = (units) => {
+        const hrs = Math.max(0, units * 8);
+        const days = Math.floor(hrs / dayUnitHrs);
+        const rem = Math.round(hrs - days * dayUnitHrs);
+        return days + '일' + (rem ? ' + ' + rem + 'h' : '') + ' (' + Math.round(hrs) + 'h)';
+      };
+      let html = '<div class="usage-log-head"><span>' + titles[openUsageCategory] + '</span>' +
+        '<button type="button" class="small-btn" id="closeUsageLogBtn" style="min-height:28px;padding:0 10px;font-size:11px">닫기</button></div>';
+      const catColorStyle = {
+        yeoncha: 'background:var(--vac-bg);color:var(--vac-fg);',
+        hahu: 'background:var(--hahu-bg);color:var(--hahu-fg);',
+        gonghu: 'background:var(--gonghu-bg);color:var(--gonghu-fg);',
+        extra: 'background:var(--edu-bg);color:var(--edu-fg);',
+        gyeongjo: 'background:var(--gyeongjo-bg);color:var(--gyeongjo-fg);',
+        special: 'background:var(--special-bg, #CCFBF1);color:var(--special-fg, #0F766E);',
+        overtime: 'background:var(--ot-day-bg);color:var(--ot-day-fg);',
+        outing: 'background:var(--outing-bg);color:var(--outing-fg);',
+        custom1: 'background:var(--vac-bg);color:var(--vac-fg);',
+        custom2: 'background:var(--vac-bg);color:var(--vac-fg);'
+      }[openUsageCategory] || 'background:#EFF6FF;color:#1D4ED8;';
+      const lblBadgeStyle = catColorStyle + 'font-weight:800;white-space:nowrap;padding:3px 9px;border-radius:7px;font-size:12.5px;';
+      const secLabel = isLeaveCat ? '사용 내역' : '기록 내역';
+      html += '<div style="font-size:11px;font-weight:800;color:var(--sat);margin:4px 0">' + secLabel + ' (' + list.length + '건)</div>';
+      if (!list.length) {
+        html += '<div class="usage-log-empty">' + (isLeaveCat ? '사용 내역이 없습니다.' : '기록된 내역이 없습니다.') + '</div>';
+      } else if (openUsageCategory === 'outing') {
+        html += '<div class="usage-log-list">' + list.map(entry =>
+          '<div class="usage-log-item" style="cursor:default;display:flex;align-items:center;gap:8px">' +
+            '<button type="button" data-jump="' + entry.k + '" style="flex:1;min-width:0;text-align:left;background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+              '<span><b>' + entry.date + '</b>' + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</span>' +
+              '<span style="' + lblBadgeStyle + '">' + entry.lbl + '</span>' +
+            '</button>' +
+            '<button type="button" data-del-outing="' + entry.k + '" style="flex-shrink:0;min-height:26px;padding:0 8px;border:1px solid var(--sun);border-radius:6px;background:transparent;color:var(--sun);font-size:11px;font-weight:700;cursor:pointer">삭제</button>' +
+          '</div>'
+        ).join('') + '</div>';
+      } else {
+        html += '<div class="usage-log-list">' + list.map(entry =>
+          '<button type="button" class="usage-log-item" data-jump="' + entry.k + '">' +
+            '<span><b>' + entry.date + '</b>' + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</span>' +
+            '<span style="' + lblBadgeStyle + '">' + entry.lbl + '</span>' +
+          '</button>'
+        ).join('') + '</div>';
+      }
+      if (openUsageCategory === 'gonghu') {
+        html += '<div style="font-size:11px;font-weight:800;color:var(--sun);margin:10px 0 4px">잔여 공휴 (' + gonghuLeft + '/' + gonghuQuota + '개) · 올해 지급 기준</div>';
+        html += '<div class="usage-log-list">' + gonghuEntitlements.map((ent, idx) => {
+          const used = idx < gonghu;
+          const jumpAttr = ent.k ? ' data-jump="' + ent.k + '"' : ' disabled style="opacity:.85;cursor:default"';
+          return '<button type="button" class="usage-log-item"' + jumpAttr + '>' +
+            '<span style="' + (used ? 'text-decoration:line-through;opacity:.5' : 'color:var(--sun);font-weight:700') + '">' +
+              (used ? '✓ ' : '· ') + ent.label + '</span>' +
+            '<span style="font-size:11px;color:' + (used ? 'var(--quiet)' : 'var(--sun)') + ';white-space:nowrap">' +
+              (used ? '차감됨' : ent.date) + '</span>' +
+          '</button>';
+        }).join('') + '</div>';
+      } else if (openUsageCategory === 'yeoncha') {
+        html += '<div style="font-size:11px;font-weight:800;color:var(--sun);margin:10px 0 4px">잔여 연차</div>';
+        html += '<div class="usage-log-item" style="cursor:default"><span><b style="color:var(--sun)">' + fmtCount(yeonchaLeft) + ' / ' + fmtCount(vacQuota) + '개</b> 남음</span><span style="font-size:11px;color:var(--quiet)">' + dayUnitHrs + 'h 기준 ' + fmtHrsAs12(yeonchaLeft) + '</span></div>';
+      } else if (openUsageCategory === 'hahu') {
+        html += '<div style="font-size:11px;font-weight:800;color:var(--sun);margin:10px 0 4px">잔여 하휴</div>';
+        html += '<div class="usage-log-item" style="cursor:default"><span><b style="color:var(--sun)">' + fmtCount(hahuLeft) + ' / ' + fmtCount(hahuQuota) + '개</b> 남음</span><span style="font-size:11px;color:var(--quiet)">' + dayUnitHrs + 'h 기준 ' + fmtHrsAs12(hahuLeft) + '</span></div>';
+      } else if (openUsageCategory === 'custom1' || openUsageCategory === 'custom2') {
+        const def = openUsageCategory === 'custom1' ? cDef1 : cDef2;
+        const usedN = openUsageCategory === 'custom1' ? custom1Used : custom2Used;
+        html += '<div style="font-size:11px;font-weight:800;color:var(--sun);margin:10px 0 4px">남은 ' + (def.name || '추가 휴가') + '</div>';
+        html += '<div class="usage-log-item" style="cursor:default"><span><b style="color:var(--sun)">' + fmtCount(def.quota - usedN) + ' / ' + fmtCount(def.quota) + '일</b> 남음</span><span style="font-size:11px;color:var(--quiet)">사용 ' + fmtCount(usedN) + '일</span></div>';
+      }
+      els.usageLog.innerHTML = html;
+      els.usageLog.classList.remove('hidden');
+      document.getElementById('closeUsageLogBtn').addEventListener('click', () => {
+        openUsageCategory = '';
+        renderAnnualStats();
+        syncBackdrop();
+      });
+      els.usageLog.querySelectorAll('[data-del-outing]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOuting(btn.dataset.delOuting, 0);
+          renderAll();
+        });
+      });
+      els.usageLog.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dt = parseKey(btn.dataset.jump);
+          compareMode = false;
+          viewYear = dt.getFullYear();
+          viewMonth = dt.getMonth();
+          selectedKey = btn.dataset.jump;
+          renderAll();
+        });
+      });
+    } else {
+      els.usageLog.classList.add('hidden');
+      els.usageLog.innerHTML = '';
+    }
+    syncBackdrop();
+  }
+
+  // ---------- Render All ----------
+  function renderAll() {
+    renderHero();
+    renderSettings();
+    renderLegend();
+    renderStats();
+    document.body.classList.toggle('compare-open', compareMode);
+    if (compareMode) {
+      els.monthView.classList.add('hidden');
+      els.compareView.classList.remove('hidden');
+      els.compareBtn.classList.add('active');
+      renderCompare();
+    } else {
+      els.monthView.classList.remove('hidden');
+      els.compareView.classList.add('hidden');
+      els.compareBtn.classList.remove('active');
+      renderCalendar();
+    }
+    renderDetail();
+    renderAnnualStats();
+  }
+
+  function renderLegend() {
+    if (!els.legendRow) return;
+    const net = fmtHrs(netShiftHrs());
+    const cyc = getCycle();
+    const hasEve = cyc.some(c => c.ch === '오');
+    const items = [];
+    if (hasEve) {
+      items.push(['eve', '오후']);
+      items.push(['day', '주간']);
+      items.push(['night', '야간']);
+    } else {
+      items.push(['day', '주간 (실' + net + 'h)']);
+      items.push(['night', '야간 (실' + net + 'h)']);
+    }
+    items.push(['off', '휴무']);
+    items.push(['vac', '연차/반차']);
+    if (hahuQuota > 0) items.push(['hahu', '하휴']);
+    items.push(['gonghu', '공휴']);
+    items.push(['gyeongjo', '경조']);
+    items.push(['special', '특별휴가']);
+    items.push(['edu', '교육']);
+    items.push(['ot-day', '대근·특근(주)']);
+    items.push(['ot-night', '대근·특근(야)']);
+    els.legendRow.innerHTML = items.map(([k, l]) => '<span><i style="background:var(--' + k + '-bg' + (k === 'special' ? ', #CCFBF1' : '') + ')"></i>' + l + '</span>').join('');
+  }
+
+  // ---------- Backdrop & day-detail modal helpers ----------
+  function syncBackdrop() {
+    if (!els.detailBackdrop) return;
+    const anyOpen = settingsOpen || !!openUsageCategory ||
+      (els.detailCard && els.detailCard.classList.contains('open')) ||
+      (els.gyeongjoModal && !els.gyeongjoModal.classList.contains('hidden')) ||
+      (els.overLimitModal && !els.overLimitModal.classList.contains('hidden')) ||
+      (els.resetConfirmModal && !els.resetConfirmModal.classList.contains('hidden'));
+    els.detailBackdrop.classList.toggle('open', anyOpen);
+  }
+  function openDetailModal() {
+    outingPanelOpen = false;
+    if (els.detailCard) els.detailCard.classList.add('open');
+    syncBackdrop();
+    renderDetail();
+  }
+  function closeDetailModal() {
+    if (els.detailCard) els.detailCard.classList.remove('open');
+    outingPanelOpen = false;
+    syncBackdrop();
+  }
+
+  // ---------- 주간 근무시간 초과 경고 팝업 ----------
+  function weekOverSnapshot(key) {
+    const wk = getWeekInfo(key || selectedKey);
+    return { needed: wk.weekOver, excess: wk.weekExcess };
+  }
+  function maybeWarnOverLimit(before) {
+    const wk = getWeekInfo(selectedKey);
+    if (!(wk.weekOver > 0.001)) return;
+    const increased = wk.weekOver > before.needed + 0.001 || wk.weekExcess > before.excess + 0.001;
+    if (!increased) return;
+    showOverLimitModal(wk);
+  }
+  function showOverLimitModal(wk) {
+    if (!els.overLimitModal) return;
+    const limit = wk.weekLimit;
+    if (wk.weekExcess > 0.001) {
+      els.overLimitMsg.textContent = '이번 주 근무시간이 ' + limit + 'h 한도를 +' + fmtHrs(wk.weekExcess) + 'h 초과했어요. 외출 ' + fmtHrs(wk.weekOver) + 'h 사용이 필요해요.';
+    } else {
+      els.overLimitMsg.textContent = '이번 주 근무시간이 ' + limit + 'h 한도 안이지만, 사규 기준 외출 ' + fmtHrs(wk.weekOver) + 'h 사용이 필요해요.';
+    }
+    if (els.overLimitSub) {
+      const md = d => (d.getMonth() + 1) + '/' + d.getDate();
+      els.overLimitSub.textContent = md(wk.monDt) + '~' + md(wk.sunDt) + ' · 실근무 ' + fmtHrs(wk.weekHrs) + 'h / 한도 ' + limit + 'h' + (wk.baseWorkDays ? ' (' + wk.baseWorkDays + '일주)' : '');
+    }
+    els.overLimitModal.classList.remove('hidden');
+    syncBackdrop();
+  }
+  function closeOverLimitModal() {
+    if (els.overLimitModal) els.overLimitModal.classList.add('hidden');
+    syncBackdrop();
+  }
+
+  // ---------- Undo / Reset (사용자 기록만 백업, 교대 근무표·기준일·조 설정은 보존) ----------
+  const undoStack = [];
+  function isUserEditableKey(k) {
+    return k.startsWith('ov:') || k.startsWith('outing:') || k.startsWith('ot_hrs:') || k.startsWith('edu:') || k.startsWith('memo:') || k.startsWith('cfg:col_');
+  }
+  function captureUserSnapshot() {
+    const snap = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && isUserEditableKey(k)) snap[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    return snap;
+  }
+  function updateUndoBtn() {
+    if (!els.undoBtn) return;
+    const has = undoStack.length > 0;
+    els.undoBtn.disabled = !has;
+    els.undoBtn.style.opacity = has ? '1' : '.45';
+  }
+  function pushUndo() {
+    undoStack.push(captureUserSnapshot());
+    if (undoStack.length > 20) undoStack.shift();
+    updateUndoBtn();
+  }
+  function restoreSnapshot(snap) {
+    try {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && isUserEditableKey(k)) toRemove.push(k);
+      }
+      toRemove.forEach(k => lsDel(k));
+      Object.keys(snap).forEach(k => lsSet(k, snap[k]));
+    } catch (e) {}
+    applyCustomColors();
+    renderAll();
+  }
+
+  // ---------- 특별유급휴가 지급규정(4조 2교대 근무자 · 205p) 전체 목록 ----------
+  const GJ_SECTIONS = [
+    {
+      title: '축하 (결혼 · 회갑 · 고희 · 기타)',
+      items: [
+        { lbl: '결혼 · 본인', local: 9, other: 9 },
+        { lbl: '결혼 · 본인(재혼)', local: 4, other: 4 },
+        { lbl: '결혼 · 자녀', local: 2, other: 3 },
+        { lbl: '결혼 · 본인/배우자 형제자매', local: 1, other: 2 },
+        { lbl: '회갑 · 부모/배우자부모', local: 1, other: 2 },
+        { lbl: '회갑 · 조부모/형제자매', local: 1, other: 2 },
+        { lbl: '회갑 · 배우자/백숙부모', local: 1, other: 1 },
+        { lbl: '회갑 · 본인', local: 1, other: 1, note: '주민등록상 당해년한 사용' },
+        { lbl: '고희 · 부모/배우자부모', local: 1, other: 2 },
+        { lbl: '고희 · 조부모', local: 1, other: 1 },
+        { lbl: '결혼 25주년 기념', local: 1, other: 1, note: '당해년한 사용' }
+      ]
+    },
+    {
+      title: '기복 (사망 · 탈상 · 유/사산)',
+      items: [
+        { lbl: '사망 · 배우자', local: 4, other: 4 },
+        { lbl: '사망 · 부모/배우자부모', local: 4, other: 4 },
+        { lbl: '사망 · 자녀', local: 4, other: 4 },
+        { lbl: '사망 · 승중상', local: 4, other: 4 },
+        { lbl: '사망 · 조부모', local: 3, other: 3 },
+        { lbl: '사망 · 배우자 조부모', local: 2, other: 3 },
+        { lbl: '사망 · 본인/배우자 외조부모', local: 1, other: 2 },
+        { lbl: '사망 · 본인/배우자 형제자매', local: 2, other: 3 },
+        { lbl: '사망 · 형수/계수', local: 1, other: 2 },
+        { lbl: '사망 · 매부', local: 1, other: 2 },
+        { lbl: '사망 · 본인/배우자 백숙부모', local: 1, other: 2 },
+        { lbl: '탈상 · 조부모/부모/배우자부모', local: 1, other: 2, note: '1년내 사용' },
+        { lbl: '탈상 · 승중상/배우자/자녀', local: 1, other: 2, note: '1년내 사용' },
+        { lbl: '유·사산 · 임신 배우자(21주 이내)', local: 3, other: 3 },
+        { lbl: '유·사산 · 임신 배우자(22~27주)', local: 3, other: 3 },
+        { lbl: '유·사산 · 임신 배우자(28주 이상)', local: 4, other: 4 }
+      ]
+    },
+    {
+      title: '특별 · 법정',
+      items: [
+        { lbl: '특별 공로 회사 표창', local: 4, other: 4 },
+        { lbl: '불임수술/불임복원 수술', local: 2, other: 2 },
+        { lbl: '본인 입학/졸업식', local: 1, other: 1 },
+        { lbl: '장기기증 (이내)', local: 9, other: 9, note: '10일 이상 시 일반 휴직' },
+        { lbl: '배우자 출산전후', local: 20, other: 20, note: '예정일 50일 전~출산 120일 내, 5회 분할' },
+        { lbl: '난임치료', local: 5, other: 5 },
+        { lbl: '여성보건', local: 1, other: 1 }
+      ]
+    }
+  ];
+  let gjRegion = lsGet('cfg:gj_region', 'local');
+  let pendingGjItem = null;
+  let pendingGjChecked = new Set();
+  let gjViewY = 0, gjViewM = 0;
+  let gjMode = 'gyeongjo'; // 'gyeongjo' | 'special' (경조 규정표 / 특별휴가 규정표)
+
+  function renderGyeongjoDatePicker(item) {
+    if (!els.gjList) return;
+    const days = gjRegion === 'local' ? item.local : item.other;
+    const selCount = pendingGjChecked.size;
+    const first = new Date(gjViewY, gjViewM, 1);
+    const startW = first.getDay();
+    const lastD = new Date(gjViewY, gjViewM + 1, 0).getDate();
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    let calHtml = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;">';
+    dows.forEach((d, idx) => {
+      const col = idx === 0 ? '#DC2626' : idx === 6 ? '#1D4ED8' : '#374151';
+      calHtml += '<div style="font-size:12px;font-weight:800;color:' + col + ';padding:2px 0;">' + d + '</div>';
+    });
+    for (let i = 0; i < startW; i++) calHtml += '<div></div>';
+    for (let day = 1; day <= lastD; day++) {
+      const cur = new Date(gjViewY, gjViewM, day);
+      const dk = toKey(cur);
+      const s = getShift(cur, myTeam);
+      const isWork = s.type === 'day' || s.type === 'night' || s.type === 'eve';
+      const checked = pendingGjChecked.has(dk);
+      if (!isWork) {
+        calHtml += '<div style="min-height:48px;border-radius:9px;background:#F3F4F6;color:#9CA3AF;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' +
+          '<span>' + day + '</span><span style="font-size:10px;">휴</span></div>';
+      } else {
+        const bg = checked ? '#111827' : '#FFFFFF';
+        const fg = checked ? '#FFFFFF' : '#111827';
+        const bdr = checked ? '2px solid #111827' : '1.5px solid #D1D5DB';
+        const badgeCol = checked ? '#FEF08A' : (s.type === 'day' ? '#1D4ED8' : s.type === 'night' ? '#6B21A8' : '#B45309');
+        calHtml += '<button type="button" data-gjdk="' + dk + '" style="min-height:48px;border-radius:9px;border:' + bdr + ';background:' + bg + ';color:' + fg + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;cursor:pointer;">' +
+          '<span style="font-size:13.5px;font-weight:800;">' + day + '</span>' +
+          '<span style="font-size:10.5px;font-weight:800;color:' + badgeCol + ';">' + (checked ? '✓' : s.short) + '</span></button>';
+      }
+    }
+    calHtml += '</div>';
+    const over = selCount > days;
+    const warnHtml = over
+      ? '<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:12.5px;font-weight:800;">⚠️ 사규 규정(' + days + '일)보다 ' + (selCount - days) + '일 초과했어요! 확인 후 조정해 주세요.</div>'
+      : (item.note ? '<div style="margin-top:5px;font-size:12px;color:#1E3A8A;font-weight:700;">규정 비고: ' + item.note + '</div>' : '');
+    els.gjList.innerHTML =
+      '<div style="padding:10px 12px;border-radius:12px;background:' + (over ? '#FEF2F2' : '#EFF6FF') + ';border:1px solid ' + (over ? '#FECACA' : '#BFDBFE') + ';margin-bottom:6px;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+          '<div style="font-size:15px;font-weight:800;color:' + (over ? '#991B1B' : '#1E3A8A') + ';">' + item.lbl + '</div>' +
+          '<button type="button" id="gjBackToListBtn" style="appearance:none;border:0;background:#FFFFFF;color:#111827;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:8px;cursor:pointer;">← 목록</button>' +
+        '</div>' +
+        '<div style="font-size:12.5px;color:' + (over ? '#B91C1C' : '#1E40AF') + ';font-weight:700;margin-top:4px;">규정 ' + days + '일 · 현재 선택 <b>' + selCount + '일</b> (휴무일은 자동 제외)</div>' +
+        warnHtml +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+        '<button type="button" id="gjPrevMonthBtn" style="width:36px;height:36px;border:0;border-radius:9px;background:#F3F4F6;color:#111827;font-size:20px;font-weight:800;cursor:pointer;">‹</button>' +
+        '<div style="font-size:15.5px;font-weight:800;color:#111827;">' + gjViewY + '년 ' + (gjViewM + 1) + '월</div>' +
+        '<button type="button" id="gjNextMonthBtn" style="width:36px;height:36px;border:0;border-radius:9px;background:#F3F4F6;color:#111827;font-size:20px;font-weight:800;cursor:pointer;">›</button>' +
+      '</div>' +
+      calHtml +
+      '<button type="button" id="gjApplySelectedBtn" style="appearance:none;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:#111827;color:#FFFFFF;font-size:15.5px;font-weight:800;cursor:pointer;">선택한 ' + selCount + '일 ' + (gjMode === 'special' ? '특별휴가' : '경조') + ' 적용</button>';
+    const backBtn = document.getElementById('gjBackToListBtn');
+    if (backBtn) backBtn.addEventListener('click', () => {
+      pendingGjItem = null;
+      renderGyeongjoModal();
+    });
+    const pmBtn = document.getElementById('gjPrevMonthBtn');
+    if (pmBtn) pmBtn.addEventListener('click', () => {
+      gjViewM--; if (gjViewM < 0) { gjViewM = 11; gjViewY--; }
+      renderGyeongjoDatePicker(item);
+    });
+    const nmBtn = document.getElementById('gjNextMonthBtn');
+    if (nmBtn) nmBtn.addEventListener('click', () => {
+      gjViewM++; if (gjViewM > 11) { gjViewM = 0; gjViewY++; }
+      renderGyeongjoDatePicker(item);
+    });
+    els.gjList.querySelectorAll('button[data-gjdk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dk = btn.dataset.gjdk;
+        if (pendingGjChecked.has(dk)) pendingGjChecked.delete(dk);
+        else pendingGjChecked.add(dk);
+        renderGyeongjoDatePicker(item);
+      });
+    });
+    const applyBtn = document.getElementById('gjApplySelectedBtn');
+    if (applyBtn) applyBtn.addEventListener('click', () => {
+      if (!pendingGjChecked.size) return;
+      pushUndo();
+      const shortLbl = item.lbl.replace(/\s*·\s*/g, '·');
+      pendingGjChecked.forEach(dk => {
+        lsSet('ov:' + dk, gjMode === 'special' ? '특별' : '경조');
+        if (!getMemo(dk)) lsSet('memo:' + dk, shortLbl);
+      });
+      pendingGjItem = null;
+      if (els.gyeongjoModal) els.gyeongjoModal.classList.add('hidden');
+      closeDetailModal();
+      renderAll();
+      syncBackdrop();
+    });
+  }
+  function applyGyeongjoItem(item) {
+    pendingGjItem = item;
+    pendingGjChecked = new Set();
+    const days = gjRegion === 'local' ? item.local : item.other;
+    const startDt = parseKey(selectedKey);
+    gjViewY = startDt.getFullYear();
+    gjViewM = startDt.getMonth();
+    const cur = new Date(startDt);
+    // 휴무일 자동 제외하고 앞쪽 근무일 days개를 미리 체크해 둠 (달력에서 직접 변경 가능)
+    for (let guard = 0; guard < 120 && pendingGjChecked.size < days; guard++) {
+      const s = getShift(cur, myTeam);
+      if (s.type === 'day' || s.type === 'night' || s.type === 'eve') pendingGjChecked.add(toKey(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    renderGyeongjoDatePicker(item);
+    if (els.gyeongjoModal) els.gyeongjoModal.scrollTop = 0;
+  }
+  function renderGyeongjoModal() {
+    if (!els.gjList) return;
+    const isHyundai = presetId === 'hyundai';
+    const isSpecial = gjMode === 'special';
+    const kindLbl = isSpecial ? '특별휴가' : '경조';
+    if (els.gjTitle) els.gjTitle.textContent = isHyundai ? (isSpecial ? '특별휴가 선택' : '경조휴가 선택') : kindLbl + ' (날짜 직접 선택)';
+    if (els.gjSubtitle) els.gjSubtitle.classList.toggle('hidden', !isHyundai);
+    if (els.gjRegionWrap) els.gjRegionWrap.classList.toggle('hidden', !isHyundai);
+    if (els.gjNote) els.gjNote.classList.toggle('hidden', !isHyundai);
+    if (els.gjGeneric) els.gjGeneric.classList.toggle('hidden', isHyundai);
+    if (!isHyundai) {
+      // 현대제철 외 계열사·일반 회사: 회사 규정 일수를 지어내지 않고 날짜만 직접 선택
+      if (els.gjGenInfo) els.gjGenInfo.innerHTML = '회사·사업장마다 ' + kindLbl + ' 규정이 달라요. 달력에 <b>' + kindLbl + '</b>로 표시할 <b>날짜</b>만 직접 골라 주세요. (규정 일수 자동 계산 없음)';
+      if (els.gjGenDateLabel) els.gjGenDateLabel.textContent = kindLbl + ' 날짜';
+      if (els.gjGenApplyBtn) els.gjGenApplyBtn.textContent = '이 날짜에 ' + kindLbl + ' 적용';
+      els.gjList.innerHTML = '';
+      els.gjList.style.display = 'none';
+      if (els.gjGenDate) els.gjGenDate.value = selectedKey;
+      if (els.gjGenMemo) els.gjGenMemo.value = '';
+      return;
+    }
+    els.gjList.style.display = '';
+    if (els.gjRegionLocal && els.gjRegionOther) {
+      const isLoc = gjRegion === 'local';
+      els.gjRegionLocal.style.background = isLoc ? '#111827' : '#F3F4F6';
+      els.gjRegionLocal.style.color = isLoc ? '#FFFFFF' : '#111827';
+      els.gjRegionLocal.style.borderColor = isLoc ? '#111827' : '#D1D5DB';
+      els.gjRegionOther.style.background = !isLoc ? '#111827' : '#F3F4F6';
+      els.gjRegionOther.style.color = !isLoc ? '#FFFFFF' : '#111827';
+      els.gjRegionOther.style.borderColor = !isLoc ? '#111827' : '#D1D5DB';
+    }
+    // 현대제철: 경조는 축하·기복, 특별휴가는 특별·법정 섹션만 표시
+    const modeSections = GJ_SECTIONS.map((sec, si) => ({ sec, si })).filter(({ sec }) =>
+      isSpecial ? sec.title.includes('특별') : !sec.title.includes('특별')
+    );
+    els.gjList.innerHTML = modeSections.map(({ sec, si }) => {
+      const rows = sec.items.map((it, ii) => {
+        const d = gjRegion === 'local' ? it.local : it.other;
+        const noteHtml = it.note ? '<div style="font-size:11.5px;color:#6B7280;font-weight:600;margin-top:2px;">' + it.note + '</div>' : '';
+        return '<button type="button" data-gjs="' + si + '" data-gji="' + ii + '" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;background:#F9FAFB;color:#111827;cursor:pointer;">' +
+          '<div style="min-width:0;"><div style="font-size:14px;font-weight:800;">' + it.lbl + '</div>' + noteHtml + '</div>' +
+          '<span style="font-size:13.5px;font-weight:800;color:#1D4ED8;background:#DBEAFE;padding:4px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;">' + d + '일</span>' +
+        '</button>';
+      }).join('');
+      return '<div><div style="font-size:13px;font-weight:800;color:#374151;margin:4px 2px 6px;">' + sec.title + '</div><div style="display:flex;flex-direction:column;gap:6px;">' + rows + '</div></div>';
+    }).join('');
+    els.gjList.querySelectorAll('button[data-gjs]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = GJ_SECTIONS[Number(btn.dataset.gjs)].items[Number(btn.dataset.gji)];
+        if (item) applyGyeongjoItem(item);
+      });
+    });
+  }
+  function openGyeongjoModal(mode) {
+    gjMode = mode === 'special' ? 'special' : 'gyeongjo';
+    renderGyeongjoModal();
+    if (els.gyeongjoModal) els.gyeongjoModal.classList.remove('hidden');
+    syncBackdrop();
+  }
+
+  // ---------- Color sliders (scroll-safe) ----------
+  function renderColorList() {
+    const listEl = els.colorSwatchList;
+    if (!listEl) return;
+    listEl.innerHTML = COLOR_ITEMS.map(item => {
+      const cur = (draftColors[item.key] || item.def).toUpperCase();
+      const fg = cur === item.def.toUpperCase() ? item.defFg : autoFg(cur);
+      const sv = hexToSliderVal(cur);
+      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;">' +
+        '<span data-preview="' + item.key + '" style="min-width:92px;text-align:center;font-size:12.5px;font-weight:800;padding:5px 8px;border-radius:7px;background:' + cur + ';color:' + fg + ';white-space:nowrap;border:1px solid rgba(0,0,0,0.08);">' + item.label + '</span>' +
+        '<input type="range" class="hue-slider" style="touch-action:pan-y;" min="0" max="400" step="1" data-ckey="' + item.key + '" data-saved-val="' + sv + '" value="' + sv + '" aria-label="' + item.label + ' 색상 조정">' +
+      '</div>';
+    }).join('');
+    const updateRow = (inp) => {
+      const [bg, fg] = sliderToBgFg(Number(inp.value));
+      draftColors[inp.dataset.ckey] = bg;
+      const pv = listEl.querySelector('[data-preview="' + inp.dataset.ckey + '"]');
+      if (pv) { pv.style.background = bg; pv.style.color = fg; }
+    };
+    listEl.querySelectorAll('input[data-ckey]').forEach(inp => {
+      let startX = 0, startY = 0, isVertScroll = false, committed = false;
+      inp.addEventListener('pointerdown', (e) => {
+        startX = e.clientX; startY = e.clientY;
+        isVertScroll = false; committed = false;
+        inp.dataset.savedVal = inp.value;
+      });
+      inp.addEventListener('pointermove', (e) => {
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (!committed && dy > 6 && dy > dx) {
+          isVertScroll = true;
+          inp.value = inp.dataset.savedVal;
+        } else if (!isVertScroll && dx > 6) {
+          committed = true;
+        }
+      });
+      inp.addEventListener('pointercancel', () => {
+        isVertScroll = true;
+        inp.value = inp.dataset.savedVal;
+      });
+      inp.addEventListener('input', () => {
+        if (isVertScroll) { inp.value = inp.dataset.savedVal; return; }
+        updateRow(inp);
+      });
+      inp.addEventListener('change', () => {
+        if (isVertScroll) { inp.value = inp.dataset.savedVal; return; }
+        inp.dataset.savedVal = inp.value;
+        updateRow(inp);
+      });
+    });
+  }
+  function applyCustomColors(overrideMap) {
+    const root = document.documentElement.style;
+    COLOR_ITEMS.forEach(item => {
+      const raw = overrideMap && overrideMap[item.key] ? overrideMap[item.key] : lsGet(item.key, item.def);
+      const val = (raw || item.def).toUpperCase();
+      const fg = val === item.def.toUpperCase() ? item.defFg : autoFg(val);
+      root.setProperty('--' + item.css + '-bg', val);
+      root.setProperty('--' + item.css + '-fg', fg);
+    });
+    if (!overrideMap) {
+      syncDraftColors();
+      renderColorList();
+    }
+  }
+
+  // ---------- Events ----------
+  els.toggleSettingsBtn.addEventListener('click', () => {
+    settingsOpen = !settingsOpen;
+    if (settingsOpen) applyCustomColors();
+    renderSettings();
+    syncBackdrop();
+  });
+  els.closeSettingsBtn.addEventListener('click', () => {
+    settingsOpen = false;
+    renderSettings();
+    syncBackdrop();
+  });
+
+  els.customPatternInput.addEventListener('change', () => {
+    presetId = 'custom';
+    pattern = parsePatternStr(els.customPatternInput.value).join('');
+    anchorIdx = 0;
+    anchorTeam = mod(myTeam, teamCount);
+    teamPhase = genericPhase(teamCount, parsePatternStr(pattern).length);
+    persistConfig();
+    renderAll();
+  });
+  els.teamCountSelect.addEventListener('change', () => {
+    teamCount = Math.min(4, Math.max(2, Number(els.teamCountSelect.value) || 4));
+    myTeam = mod(myTeam, teamCount);
+    anchorTeam = mod(anchorTeam, teamCount);
+    if (presetId !== 'custom') presetId = 'custom';
+    teamPhase = genericPhase(teamCount, parsePatternStr(pattern).length);
+    anchorIdx = mod(anchorIdx, parsePatternStr(pattern).length);
+    persistConfig();
+    renderAll();
+  });
+  els.anchorDateInput.addEventListener('change', () => {
+    if (els.anchorDateInput.value) { anchorDate = els.anchorDateInput.value; persistConfig(); renderAll(); }
+  });
+  els.hoursSelect.addEventListener('change', () => { hoursKey = els.hoursSelect.value; persistConfig(); renderAll(); });
+  els.shiftHrsSelect.addEventListener('change', () => {
+    const v = Number(els.shiftHrsSelect.value);
+    shiftHrs = (isNaN(v) || v <= 0) ? 12 : v;
+    persistConfig();
+    renderAll();
+  });
+  els.breakHrsSelect.addEventListener('change', () => { breakHrs = Number(els.breakHrsSelect.value) || 0; persistConfig(); renderAll(); });
+  els.capModeSelect.addEventListener('change', () => { capMode = els.capModeSelect.value === 'dynamic' ? 'dynamic' : 'fixed'; persistConfig(); renderAll(); });
+  els.fixedCapInput.addEventListener('change', () => {
+    let v = Math.round(Number(els.fixedCapInput.value));
+    if (isNaN(v)) v = 52;
+    fixedCap = Math.min(68, Math.max(40, v));
+    els.fixedCapInput.value = String(fixedCap);
+    persistConfig();
+    renderAll();
+  });
+  els.payCycleSelect.addEventListener('change', () => { payCycle = els.payCycleSelect.value; persistConfig(); renderAll(); });
+  els.fiscalModeSelect.addEventListener('change', () => { fiscalMode = els.fiscalModeSelect.value; persistConfig(); renderAll(); });
+  els.dayUnitSelect.addEventListener('change', () => {
+    dayUnitHrs = Number(els.dayUnitSelect.value) === 8 ? 8 : 12;
+    persistConfig();
+    renderAll();
+  });
+  els.vacQuotaInput.addEventListener('change', () => {
+    let v = Number(els.vacQuotaInput.value);
+    if (isNaN(v)) v = 0;
+    vacQuota = Math.min(40, Math.max(0, Math.round(v * 2) / 2));
+    els.vacQuotaInput.value = fmtCount(vacQuota);
+    persistConfig();
+    renderAll();
+  });
+  els.hahuQuotaInput.addEventListener('change', () => {
+    let v = Number(els.hahuQuotaInput.value);
+    if (isNaN(v)) v = 0;
+    hahuQuota = Math.min(15, Math.max(0, Math.round(v * 2) / 2));
+    els.hahuQuotaInput.value = fmtCount(hahuQuota);
+    persistConfig();
+    renderAll();
+  });
+  els.customLeaveToggle.addEventListener('change', () => {
+    customFieldsOpen = els.customLeaveToggle.checked;
+    els.customLeaveFields.classList.toggle('hidden', !customFieldsOpen);
+  });
+  function updateCustomLeave(n) {
+    const nameEl = n === 1 ? els.customLeave1Name : els.customLeave2Name;
+    const qEl = n === 1 ? els.customLeave1Quota : els.customLeave2Quota;
+    const name = (nameEl.value || '').trim().slice(0, 8);
+    let q = Number(qEl.value);
+    if (isNaN(q) || q < 0) q = 0;
+    q = Math.min(30, Math.round(q * 2) / 2);
+    if (n === 1) { customLeave1Name = name; customLeave1Quota = q; }
+    else { customLeave2Name = name; customLeave2Quota = q; }
+    persistConfig();
+    renderAll();
+  }
+  [els.customLeave1Name, els.customLeave1Quota].forEach(el => { if (el) el.addEventListener('change', () => updateCustomLeave(1)); });
+  [els.customLeave2Name, els.customLeave2Quota].forEach(el => { if (el) el.addEventListener('change', () => updateCustomLeave(2)); });
+  els.blockConsecChk.addEventListener('change', () => { blockConsec = els.blockConsecChk.checked; persistConfig(); renderAll(); });
+  els.holidayPauseChk.addEventListener('change', () => { holidayPause = els.holidayPauseChk.checked; persistConfig(); renderAll(); });
+  els.companyHolidaysChk.addEventListener('change', () => { companyHolidays = els.companyHolidaysChk.checked; persistConfig(); renderAll(); });
+
+  document.getElementById('prevMonthBtn').addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
+  document.getElementById('nextMonthBtn').addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
+
+  // 좌우 쓸어 넘기기로 달 이동 (전체 조 & 일반 달력 날짜 칸 위 어디서든 동작)
+  const calSwipeTarget = document.getElementById('calendarCard');
+  if (calSwipeTarget) {
+    let swipeX = 0, swipeY = 0, swiping = false, suppressClick = false;
+    calSwipeTarget.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest('input, textarea, select')) { swiping = false; return; }
+      swipeX = e.touches[0].clientX;
+      swipeY = e.touches[0].clientY;
+      swiping = true;
+      suppressClick = false;
+    }, { passive: true });
+    calSwipeTarget.addEventListener('touchend', (e) => {
+      if (!swiping || !e.changedTouches || !e.changedTouches.length) return;
+      swiping = false;
+      const dx = e.changedTouches[0].clientX - swipeX;
+      const dy = e.changedTouches[0].clientY - swipeY;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        suppressClick = true;
+        if (dx < 0) {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        } else {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        }
+        renderAll();
+        setTimeout(() => { suppressClick = false; }, 350);
+      }
+    }, { passive: true });
+    calSwipeTarget.addEventListener('click', (e) => {
+      if (suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        suppressClick = false;
+      }
+    }, true);
+  }
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    selectedKey = todayKey;
+    renderAll();
+    if (compareMode) {
+      requestAnimationFrame(() => {
+        const row = els.compareTable.querySelector('tr.is-today');
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  });
+  els.compareBtn.addEventListener('click', () => { compareMode = !compareMode; document.body.classList.toggle('compare-open', compareMode); renderAll(); });
+
+  // 연차/하휴 그룹 버튼 + 4h·8h·12h 서브 선택(요일 기준 시간에 맞춰 선택지 자동 조정)
+  function openLeaveSubPicker(group) {
+    const picker = els.leaveSubPicker;
+    if (!picker || !els.leaveSubTitle || !els.leaveSubBtns) return;
+    const isVac = group === 'vac';
+    const curOv = getOverride(selectedKey);
+    els.leaveSubTitle.textContent = isVac ? '연차 시간 선택' : '하휴 시간 선택';
+    const opts = leaveSubOptions(group);
+    const bgVar = isVac ? 'var(--vac-bg)' : 'var(--hahu-bg)';
+    const fgVar = isVac ? 'var(--vac-fg)' : 'var(--hahu-fg)';
+    els.leaveSubBtns.style.gridTemplateColumns = 'repeat(' + opts.length + ', 1fr)';
+    els.leaveSubBtns.innerHTML = opts.map(o => {
+      const act = curOv === o.ov;
+      return '<button type="button" data-sub-ov="' + o.ov + '" style="min-height:48px;border:' + (act ? '2.5px solid #111827' : '1px solid rgba(0,0,0,0.12)') + ';border-radius:10px;background:' + bgVar + ';color:' + fgVar + ';font-size:15px;font-weight:800;line-height:1.2;cursor:pointer;">' +
+        o.lbl + '<br><small style="font-size:11.5px;font-weight:700;opacity:.9;">' + o.sub + '</small></button>';
+    }).join('');
+    els.leaveSubBtns.querySelectorAll('button[data-sub-ov]').forEach(sb => {
+      sb.addEventListener('click', () => {
+        const val = sb.dataset.subOv;
+        const before = weekOverSnapshot();
+        pushUndo();
+        if (getOverride(selectedKey) === val) lsDel('ov:' + selectedKey);
+        else { lsSet('ov:' + selectedKey, val); lsDel('outing:' + selectedKey); }
+        picker.classList.add('hidden');
+        renderAll();
+        maybeWarnOverLimit(before);
+      });
+    });
+    picker.classList.remove('hidden');
+  }
+  if (els.leaveSubCloseBtn) els.leaveSubCloseBtn.addEventListener('click', () => { if (els.leaveSubPicker) els.leaveSubPicker.classList.add('hidden'); });
+  if (els.vacGroupBtn) els.vacGroupBtn.addEventListener('click', () => openLeaveSubPicker('vac'));
+  if (els.hahuGroupBtn) els.hahuGroupBtn.addEventListener('click', () => openLeaveSubPicker('hahu'));
+
+  // 대근·특근 시간 선택(4h/8h/12h) — 2시간당 15분 휴게 제외 실3.5h/7h/10.5h
+  function openOtSubPicker(ovVal) {
+    const picker = els.leaveSubPicker;
+    if (!picker || !els.leaveSubTitle || !els.leaveSubBtns) return;
+    const isNight = ovVal === '야대' || ovVal === '야특';
+    const curOv = getOverride(selectedKey);
+    const curOtRaw = lsGet('ot_hrs:' + selectedKey, netShiftHrs() === 10.5 ? '12' : '');
+    els.leaveSubTitle.textContent = isNight ? '대근·특근(야) 시간 선택' : '대근·특근(주) 시간 선택';
+    const opts = [
+      { hrs: '4', lbl: '4h', sub: '실3.5h' },
+      { hrs: '8', lbl: '8h', sub: '실7h' },
+      { hrs: '12', lbl: '12h', sub: '실10.5h' }
+    ];
+    const bgVar = isNight ? 'var(--ot-night-bg)' : 'var(--ot-day-bg)';
+    const fgVar = isNight ? 'var(--ot-night-fg)' : 'var(--ot-day-fg)';
+    els.leaveSubBtns.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    els.leaveSubBtns.innerHTML = opts.map(o => {
+      const act = curOv === ovVal && curOtRaw === o.hrs;
+      return '<button type="button" data-ot-hrs="' + o.hrs + '" style="min-height:48px;border:' + (act ? '2.5px solid #111827' : '1px solid rgba(0,0,0,0.12)') + ';border-radius:10px;background:' + bgVar + ';color:' + fgVar + ';font-size:15px;font-weight:800;line-height:1.2;cursor:pointer;">' +
+        o.lbl + '<br><small style="font-size:11.5px;font-weight:700;opacity:.9;">' + o.sub + '</small></button>';
+    }).join('');
+    els.leaveSubBtns.querySelectorAll('button[data-ot-hrs]').forEach(sb => {
+      sb.addEventListener('click', () => {
+        const hrs = sb.dataset.otHrs;
+        const before = weekOverSnapshot();
+        pushUndo();
+        if (getOverride(selectedKey) === ovVal && lsGet('ot_hrs:' + selectedKey, '') === hrs) {
+          lsDel('ov:' + selectedKey);
+          lsDel('ot_hrs:' + selectedKey);
+        } else {
+          lsSet('ov:' + selectedKey, ovVal);
+          lsSet('ot_hrs:' + selectedKey, hrs);
+        }
+        outingPanelOpen = false;
+        picker.classList.add('hidden');
+        renderAll();
+        maybeWarnOverLimit(before);
+      });
+    });
+    picker.classList.remove('hidden');
+  }
+
+  els.ovGrid.querySelectorAll('.ov-btn[data-ov]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.ov;
+      if (val === '경조') {
+        if (getOverride(selectedKey) === '경조') {
+          const before = weekOverSnapshot();
+          pushUndo();
+          lsDel('ov:' + selectedKey);
+          renderAll();
+          maybeWarnOverLimit(before);
+        } else {
+          openGyeongjoModal('gyeongjo');
+        }
+        return;
+      }
+      if (val === '특별') {
+        if (getOverride(selectedKey) === '특별') {
+          const before = weekOverSnapshot();
+          pushUndo();
+          lsDel('ov:' + selectedKey);
+          renderAll();
+          maybeWarnOverLimit(before);
+        } else {
+          openGyeongjoModal('special');
+        }
+        return;
+      }
+      if (val === '대근' || val === '야대') {
+        openOtSubPicker(val);
+        return;
+      }
+      const before = weekOverSnapshot();
+      pushUndo();
+      if (getOverride(selectedKey) === val) lsDel('ov:' + selectedKey);
+      else lsSet('ov:' + selectedKey, val);
+      outingPanelOpen = false;
+      if (els.leaveSubPicker) els.leaveSubPicker.classList.add('hidden');
+      renderAll();
+      maybeWarnOverLimit(before);
+    });
+  });
+  const outingToggleBtn = els.ovGrid.querySelector('#outingToggleBtn');
+  if (outingToggleBtn) outingToggleBtn.addEventListener('click', () => {
+    if (outingToggleBtn.disabled) return;
+    outingPanelOpen = !outingPanelOpen;
+    renderDetail();
+  });
+
+  els.clearOvBtn.addEventListener('click', () => {
+    const before = weekOverSnapshot();
+    pushUndo();
+    lsDel('ov:' + selectedKey);
+    lsDel('edu:' + selectedKey);
+    lsDel('ot_hrs:' + selectedKey);
+    outingPanelOpen = false;
+    renderAll();
+    maybeWarnOverLimit(before);
+  });
+
+  // 메모 3줄 저장 · 각 줄 삭제 (즉시 저장)
+  function readMemoInputs() {
+    return [
+      els.memoInput ? els.memoInput.value : '',
+      els.memoInput2 ? els.memoInput2.value : '',
+      els.memoInput3 ? els.memoInput3.value : ''
+    ];
+  }
+  function saveMemo() {
+    pushUndo();
+    setMemoLines(selectedKey, readMemoInputs());
+    const old = els.saveMemoBtn.textContent;
+    els.saveMemoBtn.textContent = '완료';
+    renderAll();
+    setTimeout(() => {
+      els.saveMemoBtn.textContent = old;
+      closeDetailModal();
+    }, 180);
+  }
+  els.saveMemoBtn.addEventListener('click', saveMemo);
+  [els.memoInput, els.memoInput2, els.memoInput3].forEach(el => {
+    if (el) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMemo(); });
+  });
+  [[els.memoDelBtn1, els.memoInput], [els.memoDelBtn2, els.memoInput2], [els.memoDelBtn3, els.memoInput3]].forEach(([b, inp]) => {
+    if (!b || !inp) return;
+    b.addEventListener('click', () => {
+      if (!inp.value.trim()) return;
+      pushUndo();
+      inp.value = '';
+      setMemoLines(selectedKey, readMemoInputs());
+      renderAll();
+    });
+  });
+
+  els.outingMinusBtn.addEventListener('click', () => {
+    const before = weekOverSnapshot();
+    pushUndo();
+    if (getOverride(selectedKey) === '교육') setEduHrs(selectedKey, getEduHrs(selectedKey) - 0.5);
+    else setOuting(selectedKey, getOuting(selectedKey) - 1);
+    renderAll();
+    maybeWarnOverLimit(before);
+  });
+  els.outingPlusBtn.addEventListener('click', () => {
+    const before = weekOverSnapshot();
+    pushUndo();
+    if (getOverride(selectedKey) === '교육') setEduHrs(selectedKey, getEduHrs(selectedKey) + 0.5);
+    else setOuting(selectedKey, getOuting(selectedKey) + 1);
+    renderAll();
+    maybeWarnOverLimit(before);
+  });
+  els.outingDelBtn.addEventListener('click', () => {
+    const before = weekOverSnapshot();
+    pushUndo();
+    if (getOverride(selectedKey) === '교육') lsDel('edu:' + selectedKey);
+    else setOuting(selectedKey, 0);
+    renderAll();
+    maybeWarnOverLimit(before);
+  });
+
+  els.detailPrevDayBtn.addEventListener('click', () => shiftSelectedDay(-1));
+  els.detailNextDayBtn.addEventListener('click', () => shiftSelectedDay(1));
+  function shiftSelectedDay(delta) {
+    const dt = parseKey(selectedKey);
+    dt.setDate(dt.getDate() + delta);
+    selectedKey = toKey(dt);
+    viewYear = dt.getFullYear();
+    viewMonth = dt.getMonth();
+    outingPanelOpen = false;
+    renderAll();
+  }
+  if (els.closeDetailBtn) els.closeDetailBtn.addEventListener('click', closeDetailModal);
+  els.detailColorBtn.addEventListener('click', () => {
+    settingsOpen = true;
+    applyCustomColors();
+    renderSettings();
+    syncBackdrop();
+    requestAnimationFrame(() => {
+      if (els.anchorCard) els.anchorCard.scrollTop = 0;
+    });
+  });
+
+  // 전체 초기화 & 되돌리기
+  els.undoBtn.addEventListener('click', () => {
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    restoreSnapshot(prev);
+    updateUndoBtn();
+  });
+  els.resetAllBtn.addEventListener('click', () => {
+    if (els.detailCard) { /* keep detail state as is */ }
+    els.resetConfirmModal.classList.remove('hidden');
+    syncBackdrop();
+  });
+  els.cancelResetAllBtn.addEventListener('click', () => {
+    els.resetConfirmModal.classList.add('hidden');
+    syncBackdrop();
+  });
+  els.confirmResetAllBtn.addEventListener('click', () => {
+    pushUndo();
+    restoreSnapshot({});
+    els.resetConfirmModal.classList.add('hidden');
+    settingsOpen = false;
+    renderSettings();
+    closeDetailModal();
+    syncBackdrop();
+  });
+
+  // 경조 규정표 모달
+  if (els.gjRegionLocal) els.gjRegionLocal.addEventListener('click', () => {
+    gjRegion = 'local'; lsSet('cfg:gj_region', 'local'); renderGyeongjoModal();
+  });
+  if (els.gjRegionOther) els.gjRegionOther.addEventListener('click', () => {
+    gjRegion = 'other'; lsSet('cfg:gj_region', 'other'); renderGyeongjoModal();
+  });
+  if (els.closeGyeongjoBtn) els.closeGyeongjoBtn.addEventListener('click', () => {
+    if (els.gyeongjoModal) els.gyeongjoModal.classList.add('hidden');
+    syncBackdrop();
+  });
+  // 일반 회사용 경조: 날짜 직접 선택 (현대제철 외 프리셋)
+  if (els.gjGenApplyBtn) els.gjGenApplyBtn.addEventListener('click', () => {
+    const dk = (els.gjGenDate && els.gjGenDate.value) ? els.gjGenDate.value : selectedKey;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+    pushUndo();
+    lsSet('ov:' + dk, gjMode === 'special' ? '특별' : '경조');
+    const memo = els.gjGenMemo ? els.gjGenMemo.value.trim() : '';
+    if (memo && !getMemo(dk)) lsSet('memo:' + dk, memo);
+    selectedKey = dk;
+    const d = parseKey(dk);
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    if (els.gyeongjoModal) els.gyeongjoModal.classList.add('hidden');
+    closeDetailModal();
+    renderAll();
+    syncBackdrop();
+  });
+
+  // 주간 근무시간 초과 팝업 버튼
+  if (els.overLimitCloseBtn) els.overLimitCloseBtn.addEventListener('click', closeOverLimitModal);
+  if (els.overLimitOutingBtn) els.overLimitOutingBtn.addEventListener('click', () => {
+    closeOverLimitModal();
+    if (!els.detailCard.classList.contains('open')) openDetailModal();
+    outingPanelOpen = true;
+    renderDetail();
+    const row = els.detailCard.querySelector('.outing-row');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+
+  // 색상 저장 / 기본 색
+  if (els.resetColorsBtn) els.resetColorsBtn.addEventListener('click', () => {
+    COLOR_ITEMS.forEach(item => { draftColors[item.key] = item.def.toUpperCase(); });
+    renderColorList();
+  });
+  if (els.saveColorsBtn) els.saveColorsBtn.addEventListener('click', () => {
+    pushUndo();
+    const nextMap = {};
+    COLOR_ITEMS.forEach(item => {
+      const val = (draftColors[item.key] || item.def).toUpperCase();
+      nextMap[item.key] = val;
+      const saved = lsGet(item.key, item.def).toUpperCase();
+      if (val === item.def.toUpperCase()) {
+        if (lsGet(item.key, '') !== '') lsDel(item.key);
+      } else if (val !== saved) {
+        lsSet(item.key, val);
+      }
+    });
+    applyCustomColors(nextMap);
+    renderAll();
+    const oldTxt = els.saveColorsBtn.textContent;
+    els.saveColorsBtn.textContent = '저장 완료!';
+    setTimeout(() => {
+      els.saveColorsBtn.textContent = oldTxt;
+      settingsOpen = false;
+      renderSettings();
+      syncBackdrop();
+    }, 300);
+  });
+
+  // 달력 배경(어두운 화면) 탭 → 모든 팝업 닫기
+  if (els.detailBackdrop) els.detailBackdrop.addEventListener('click', () => {
+    if (els.gyeongjoModal) els.gyeongjoModal.classList.add('hidden');
+    if (els.resetConfirmModal) els.resetConfirmModal.classList.add('hidden');
+    if (els.overLimitModal) els.overLimitModal.classList.add('hidden');
+    settingsOpen = false;
+    renderSettings();
+    closeDetailModal();
+    if (openUsageCategory) {
+      openUsageCategory = '';
+      renderAnnualStats();
+    }
+    syncBackdrop();
+  });
+
+  // 크게 보기 / 기본 보기 — 화면이 세로로 튀지 않도록 스크롤 위치 보정
+  if (els.fullCalBtn) els.fullCalBtn.addEventListener('click', () => {
+    const fullCalBtn = els.fullCalBtn;
+    const btnBeforeTop = fullCalBtn.getBoundingClientRect().top;
+    const on = true;
+    document.body.classList.add('cal-full');
+    fullCalBtn.textContent = '크게 보기';
+    // 크게 보기/기본 보기 전환 시 버튼과 달력이 위아래로 튀지 않게 스크롤 위치 즉시 고정
+    const btnAfterTop = fullCalBtn.getBoundingClientRect().top;
+    if (on) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    } else {
+      const target = Math.max(0, window.scrollY + (btnAfterTop - btnBeforeTop));
+      window.scrollTo(0, target);
+    }
+  });
+
+  // 크게 보기 / 전체 조 화면에서 따라다니는 ✕ 닫기 — 보고 있던 달력·날짜 그대로 일반 화면으로 복귀
+  if (els.floatCloseFullBtn) els.floatCloseFullBtn.addEventListener('click', () => {
+    document.body.classList.remove('cal-full');
+    document.body.classList.remove('compare-open');
+    if (els.fullCalBtn) els.fullCalBtn.textContent = '크게 보기';
+    compareMode = false;
+    renderAll();
+    const cal = document.getElementById('calendarCard');
+    if (cal && cal.scrollIntoView) cal.scrollIntoView({ behavior: 'auto', block: 'start' });
+  });
+
+  // 공유 — 1080px PNG 달력 이미지 내보내기
+  if (els.shareCalBtn) els.shareCalBtn.addEventListener('click', () => {
+    const shareCalBtn = els.shareCalBtn;
+    const oldHtml = shareCalBtn.innerHTML;
+    shareCalBtn.textContent = '생성 중…';
+    try {
+      const W = 1080, PAD = 36, GAP = 8;
+      const GRID_W = W - PAD * 2;
+      const CELL_W = (GRID_W - GAP * 6) / 7;
+      const first = new Date(viewYear, viewMonth, 1);
+      const startW = first.getDay();
+      const lastD = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const totalCells = startW + lastD;
+      const rows = Math.ceil(totalCells / 7);
+      const HEAD_H = 128, DOW_H = 44, CELL_H = 138, FOOT_H = 52;
+      const H = HEAD_H + DOW_H + rows * CELL_H + (rows - 1) * GAP + FOOT_H;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const cs = getComputedStyle(document.documentElement);
+      const cv = (name, fb) => (cs.getPropertyValue(name) || '').trim() || fb;
+      const roundRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      };
+      const fitText = (txt, maxW) => {
+        if (ctx.measureText(txt).width <= maxW) return txt;
+        let t = txt;
+        while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+        return t + '…';
+      };
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header
+      ctx.fillStyle = '#111827';
+      ctx.font = '800 44px Pretendard, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(viewYear + '년 ' + (viewMonth + 1) + '월', PAD, 30);
+
+      ctx.fillStyle = '#4B5563';
+      ctx.font = '700 24px Pretendard, sans-serif';
+      ctx.textAlign = 'right';
+      const pTitle = presetId === 'custom' ? '교대모아' : getPreset(presetId).name;
+      ctx.fillText(fitText(pTitle + ' · ' + teamName(myTeam), GRID_W - 260), W - PAD, 42);
+
+      // Divider
+      ctx.fillStyle = '#E5E7EB';
+      ctx.fillRect(PAD, HEAD_H - 18, GRID_W, 2);
+
+      // Weekday row
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      ctx.font = '800 22px Pretendard, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let c = 0; c < 7; c++) {
+        ctx.fillStyle = c === 0 ? '#DC2626' : c === 6 ? '#1D4ED8' : '#374151';
+        ctx.fillText(dows[c], PAD + c * (CELL_W + GAP) + CELL_W / 2, HEAD_H + 14);
+      }
+
+      // Day cells
+      for (let day = 1; day <= lastD; day++) {
+        const idx = startW + day - 1;
+        const r = Math.floor(idx / 7), c = idx % 7;
+        const x = PAD + c * (CELL_W + GAP);
+        const y = HEAD_H + DOW_H + r * (CELL_H + GAP);
+        const dt = new Date(viewYear, viewMonth, day);
+        const k = toKey(dt);
+        const s = getShift(dt, myTeam);
+        const ov = getOverride(k);
+        const hol = holDisplay(k);
+        const outH = getOuting(k);
+        const memo = getMemo(k);
+
+        roundRect(x, y, CELL_W, CELL_H, 14);
+        ctx.fillStyle = (k === todayKey) ? 'rgba(239, 246, 255, 0.78)' : 'rgba(255, 255, 255, 0.58)';
+        ctx.fill();
+        ctx.lineWidth = (k === todayKey) ? 3 : 1.5;
+        ctx.strokeStyle = (k === todayKey) ? '#2563EB' : '#E5E7EB';
+        ctx.stroke();
+
+        ctx.fillStyle = (c === 0 || hol) ? '#DC2626' : c === 6 ? '#1D4ED8' : '#111827';
+        ctx.font = '800 24px Pretendard, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(day), x + CELL_W / 2, y + 8);
+
+        let curY = y + 38;
+        const drawPill = (txt, bg, fg, h = 28, fs = 18) => {
+          const pw = Math.min(CELL_W - 14, Math.max(54, txt.length * fs + 18));
+          const px = x + (CELL_W - pw) / 2;
+          roundRect(px, curY, pw, h, 8);
+          ctx.fillStyle = bg; ctx.fill();
+          ctx.fillStyle = fg;
+          ctx.font = '800 ' + fs + 'px Pretendard, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(fitText(txt, pw - 8), x + CELL_W / 2, curY + h / 2 + 1);
+          curY += h + 5;
+        };
+
+        const isSubOv = (ov === '교육' || ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특' || ov === '대휴');
+        if (isSubOv && s.type === 'off') {
+          const sc = ovClass(ov);
+          const lbl = ov === '교육' ? (getEduHrs(k) > 0 ? '교육 ' + getEduHrs(k) + 'h' : '교육') : ovShortLabel(ov) + ((ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특') ? getOtSubLbl(k) : '');
+          drawPill(lbl, cv('--' + sc + '-bg', '#111827'), cv('--' + sc + '-fg', '#FFFFFF'), 28, 17);
+        } else if (ov && !isSubOv) {
+          const sc = ovClass(ov);
+          drawPill(ovShortLabel(ov), cv('--' + sc + '-bg', '#111827'), cv('--' + sc + '-fg', '#FFFFFF'), 28, 17);
+        } else {
+          drawPill(s.short, cv('--' + s.type + '-bg', '#E5E7EB'), cv('--' + s.type + '-fg', '#111827'), 28, 18);
+          if (isSubOv) {
+            const sc = ovClass(ov);
+            const lbl = ov === '교육' ? (getEduHrs(k) > 0 ? '교육 ' + getEduHrs(k) + 'h' : '교육') : ovShortLabel(ov) + ((ov === '대근' || ov === '야대' || ov === '특근' || ov === '야특') ? getOtSubLbl(k) : '');
+            drawPill(lbl, cv('--' + sc + '-bg', '#111827'), cv('--' + sc + '-fg', '#FFFFFF'), 22, 14);
+          }
+        }
+
+        if (hol && curY + 16 < y + CELL_H) {
+          ctx.fillStyle = '#DC2626';
+          ctx.font = '700 13px Pretendard, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(fitText(hol, CELL_W - 10), x + CELL_W / 2, curY);
+          curY += 16;
+        }
+        if (ov !== '교육' && outH > 0 && curY + 20 < y + CELL_H) {
+          drawPill('외' + outH, cv('--outing-bg', '#FFEDD5'), cv('--outing-fg', '#9A3412'), 20, 13);
+        }
+        if (memo) {
+          const mLines = memo.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 3);
+          ctx.font = '700 17px Pretendard, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          for (const ml of mLines) {
+            if (curY + 20 > y + CELL_H - 2) break;
+            roundRect(x + 4, curY, CELL_W - 8, 22, 5);
+            ctx.fillStyle = '#FEF3C7'; ctx.fill();
+            ctx.fillStyle = '#92400E';
+            ctx.fillText(fitText(ml.slice(0, 6), CELL_W - 12), x + CELL_W / 2, curY + 3);
+            curY += 24;
+          }
+        }
+      }
+
+      // Footer
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '600 18px Pretendard, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('교대모아 · ' + viewYear + '년 ' + (viewMonth + 1) + '월', W / 2, H - FOOT_H / 2);
+
+      let url = '';
+      try {
+        url = canvas.toDataURL('image/png');
+      } catch (err) {
+        shareCalBtn.textContent = '오류';
+        setTimeout(() => { shareCalBtn.innerHTML = oldHtml; }, 1200);
+        return;
+      }
+      const a = document.createElement('a');
+      a.download = '교대모아_교대달력_' + viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '.png';
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      shareCalBtn.textContent = '공유됨!';
+      setTimeout(() => { shareCalBtn.innerHTML = oldHtml; }, 1200);
+    } catch (e) {
+      shareCalBtn.textContent = '오류';
+      setTimeout(() => { shareCalBtn.innerHTML = oldHtml; }, 1200);
+    }
+  });
+
+  applyCustomColors();
+  updateUndoBtn();
+
+  // ---------- Debug/Test hook (helpers for automated checks — read/write) ----------
+  window.__gyodaemoa = {
+    getState: () => ({
+      presetId, pattern, teamCount, myTeam, anchorDate, anchorIdx, anchorTeam, teamPhase: teamPhase.slice(),
+      shiftHrs, dayUnitHrs, breakHrs, capMode, fixedCap, hoursKey, blockConsec, holidayPause, companyHolidays,
+      vacQuota, hahuQuota, customLeave1Name, customLeave1Quota, customLeave2Name, customLeave2Quota, customFieldsOpen,
+      selectedKey, viewYear, viewMonth, settingsOpen, compareMode, openUsageCategory,
+      undoCount: undoStack.length
+    }),
+    applyPresetById,
+    setState: (patch) => {
+      if (!patch) return;
+      if ('myTeam' in patch) myTeam = mod(Number(patch.myTeam), teamCount);
+      if ('shiftHrs' in patch) shiftHrs = Number(patch.shiftHrs);
+      if ('dayUnitHrs' in patch) dayUnitHrs = Number(patch.dayUnitHrs) === 8 ? 8 : 12;
+      if ('breakHrs' in patch) breakHrs = Number(patch.breakHrs);
+      if ('capMode' in patch) capMode = String(patch.capMode);
+      if ('fixedCap' in patch) fixedCap = Math.min(68, Math.max(40, Number(patch.fixedCap)));
+      if ('vacQuota' in patch) vacQuota = Number(patch.vacQuota);
+      if ('hahuQuota' in patch) hahuQuota = Number(patch.hahuQuota);
+      if ('customLeave1Name' in patch) customLeave1Name = String(patch.customLeave1Name);
+      if ('customLeave1Quota' in patch) customLeave1Quota = Number(patch.customLeave1Quota);
+      if ('customLeave2Name' in patch) customLeave2Name = String(patch.customLeave2Name);
+      if ('customLeave2Quota' in patch) customLeave2Quota = Number(patch.customLeave2Quota);
+      if ('blockConsec' in patch) blockConsec = !!patch.blockConsec;
+      if ('holidayPause' in patch) holidayPause = !!patch.holidayPause;
+      if ('companyHolidays' in patch) companyHolidays = !!patch.companyHolidays;
+      if ('payCycle' in patch) payCycle = String(patch.payCycle);
+      if ('fiscalMode' in patch) fiscalMode = String(patch.fiscalMode);
+      if ('selectedKey' in patch) { selectedKey = patch.selectedKey; const d = parseKey(selectedKey); viewYear = d.getFullYear(); viewMonth = d.getMonth(); }
+      if ('viewYear' in patch) viewYear = patch.viewYear;
+      if ('viewMonth' in patch) viewMonth = patch.viewMonth;
+      if ('anchorDate' in patch) anchorDate = patch.anchorDate;
+      if ('anchorIdx' in patch) anchorIdx = patch.anchorIdx;
+      if ('anchorTeam' in patch) anchorTeam = patch.anchorTeam;
+      if ('teamPhase' in patch) teamPhase = patch.teamPhase.slice();
+      if ('pattern' in patch) pattern = parsePatternStr(patch.pattern).join('');
+      if ('teamCount' in patch) teamCount = Math.min(4, Math.max(2, Number(patch.teamCount) || teamCount));
+      if ('hoursKey' in patch) hoursKey = patch.hoursKey;
+      if ('settingsOpen' in patch) settingsOpen = !!patch.settingsOpen;
+      if ('compareMode' in patch) compareMode = !!patch.compareMode;
+      if ('openUsageCategory' in patch) openUsageCategory = String(patch.openUsageCategory);
+      renderAll();
+    },
+    getShift: (key, teamIdx) => getShift(parseKey(key), teamIdx === undefined ? myTeam : teamIdx),
+    dayWorkedHrs: (key) => dayWorkedHrs(parseKey(key)),
+    isDayWorked: (key) => isDayWorked(parseKey(key)),
+    isNightWorked: (key) => isNightWorked(parseKey(key)),
+    blockedDayOT: (key) => blockConsec && isNightWorked(addDays(parseKey(key), -1)),
+    blockedNightOT: (key) => blockConsec && isDayWorked(addDays(parseKey(key), 1)),
+    setOverride: (key, ov) => { if (ov) lsSet('ov:' + key, ov); else lsDel('ov:' + key); },
+    setOuting: (key, hrs) => setOuting(key, hrs),
+    setMemo: (key, lines) => setMemoLines(key, Array.isArray(lines) ? lines : [lines]),
+    getMemo: (key) => getMemo(key),
+    getMemoLines: (key) => getMemoLines(key),
+    defaultEduHrs,
+    getEduHrs,
+    setEduHrs,
+    clearDay: (key) => { lsDel('ov:' + key); lsDel('outing:' + key); lsDel('edu:' + key); lsDel('ot_hrs:' + key); lsDel('memo:' + key); },
+    getOtHrs,
+    getOtSubLbl,
+    openOtSubPicker,
+    getGjMode: () => gjMode,
+    weekInfo: (key) => getWeekInfo(key || selectedKey),
+    weekLimitFor,
+    netShiftHrs,
+    nominalShiftHrs,
+    usesClockRange,
+    getPeriod,
+    getPreset,
+    teamName,
+    presetTeamLabels,
+    leaveSubOptions,
+    customLeaveDef,
+    activeCustomLeaves,
+    renderAll,
+    renderDetail,
+    renderCalendar,
+    renderAnnualStats,
+    renderSettings,
+    renderLegend,
+    renderGyeongjoModal,
+    renderColorList,
+    openDetailModal,
+    closeDetailModal,
+    openGyeongjoModal,
+    openLeaveSubPicker,
+    applyGyeongjoItem,
+    getGjPending: () => ({ item: pendingGjItem ? pendingGjItem.lbl : null, checked: Array.from(pendingGjChecked) }),
+    setGjPending: (keys) => { pendingGjChecked = new Set(keys); },
+    getDraftColors: () => Object.assign({}, draftColors),
+    sliderToBgFg,
+    hexToSliderVal,
+    applyCustomColors,
+    pushUndo,
+    undoStack: () => undoStack.slice(),
+    snapshot: () => captureUserSnapshot(),
+    hueToSliderCheck: (v) => sliderToBgFg(v),
+    gjSections: () => GJ_SECTIONS,
+    weekOverSnapshot,
+    maybeWarnOverLimit,
+    showOverLimitModal,
+    closeOverLimitModal,
+    persistConfig
+  };
+
+  renderAll();
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
+</body>
+</html>

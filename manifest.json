@@ -1,0 +1,24 @@
+{
+  "name": "교대모아 - 만능 교대달력",
+  "short_name": "교대모아",
+  "description": "현대제철·현대자동차·기아·현대모비스·현대트랜시스 교대 프리셋, 사업장별 근무시간·휴게·주간 한도(52h) 설정, 내 연차·하휴·추가 휴가 설정, 4조2교대~2조2교대 패턴 자유 설정 교대달력",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f8",
+  "theme_color": "#111827",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
